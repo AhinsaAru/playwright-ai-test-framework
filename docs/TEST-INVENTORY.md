@@ -1,0 +1,63 @@
+# Test inventory
+
+This inventory covers the 26 UI cases and 14 API scenarios published by
+[Automation Exercise](https://automationexercise.com/test_cases) and its
+[API list](https://automationexercise.com/api_list). Every case starts as
+**Not started**. Update a status only when the corresponding work and review
+support it; a test is not **Done** until it passes on Chromium, Firefox, and
+WebKit.
+
+For UI rows, `playwright-test-generator` is the drafting owner and
+`qa-reviewer` performs mandatory human review. For API rows,
+`api-test-engineer` is the implementation owner and `qa-reviewer` performs
+mandatory review.
+
+## UI scenarios
+
+| ID | Title | Owner agent | Status |
+| --- | --- | --- | --- |
+| TC01 | Register User | `playwright-test-generator` | Not started |
+| TC02 | Login User with correct email and password | `playwright-test-generator` | Not started |
+| TC03 | Login User with incorrect email and password | `playwright-test-generator` | Not started |
+| TC04 | Logout User | `playwright-test-generator` | Not started |
+| TC05 | Register User with existing email | `playwright-test-generator` | Not started |
+| TC06 | Contact Us Form | `playwright-test-generator` | Not started |
+| TC07 | Verify Test Cases Page | `playwright-test-generator` | Not started |
+| TC08 | Verify All Products and product detail page | `playwright-test-generator` | Not started |
+| TC09 | Search Product | `playwright-test-generator` | Not started |
+| TC10 | Verify Subscription in home page | `playwright-test-generator` | Not started |
+| TC11 | Verify Subscription in Cart page | `playwright-test-generator` | Not started |
+| TC12 | Add Products in Cart | `playwright-test-generator` | Not started |
+| TC13 | Verify Product quantity in Cart | `playwright-test-generator` | Not started |
+| TC14 | Place Order: Register while Checkout | `playwright-test-generator` | Not started |
+| TC15 | Place Order: Register before Checkout | `playwright-test-generator` | Not started |
+| TC16 | Place Order: Login before Checkout | `playwright-test-generator` | Not started |
+| TC17 | Remove Products From Cart | `playwright-test-generator` | Not started |
+| TC18 | View Category Products | `playwright-test-generator` | Not started |
+| TC19 | View & Cart Brand Products | `playwright-test-generator` | Not started |
+| TC20 | Search Products and Verify Cart After Login | `playwright-test-generator` | Not started |
+| TC21 | Add review on product | `playwright-test-generator` | Not started |
+| TC22 | Add to cart from Recommended items | `playwright-test-generator` | Not started |
+| TC23 | Verify address details in checkout page | `playwright-test-generator` | Not started |
+| TC24 | Download Invoice after purchase order | `playwright-test-generator` | Not started |
+| TC25 | Verify Scroll Up using 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Not started |
+| TC26 | Verify Scroll Up without 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Not started |
+
+## API scenarios
+
+| ID | Title | Owner agent | Status |
+| --- | --- | --- | --- |
+| API01 | Get All Products List | `api-test-engineer` | Not started |
+| API02 | POST To All Products List | `api-test-engineer` | Not started |
+| API03 | Get All Brands List | `api-test-engineer` | Not started |
+| API04 | PUT To All Brands List | `api-test-engineer` | Not started |
+| API05 | POST To Search Product | `api-test-engineer` | Not started |
+| API06 | POST To Search Product without search_product parameter | `api-test-engineer` | Not started |
+| API07 | POST To Verify Login with valid details | `api-test-engineer` | Not started |
+| API08 | POST To Verify Login without email parameter | `api-test-engineer` | Not started |
+| API09 | DELETE To Verify Login | `api-test-engineer` | Not started |
+| API10 | POST To Verify Login with invalid details | `api-test-engineer` | Not started |
+| API11 | POST To Create/Register User Account | `api-test-engineer` | Not started |
+| API12 | DELETE METHOD To Delete User Account | `api-test-engineer` | Not started |
+| API13 | PUT METHOD To Update User Account | `api-test-engineer` | Not started |
+| API14 | GET user account detail by email | `api-test-engineer` | Not started |
