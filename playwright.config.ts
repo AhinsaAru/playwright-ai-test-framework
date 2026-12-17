@@ -15,6 +15,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     navigationTimeout: 30_000,
+    /* The site marks elements with data-qa, so getByTestId('login-email') targets [data-qa="login-email"]. */
+    testIdAttribute: 'data-qa',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
