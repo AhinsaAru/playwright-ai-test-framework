@@ -9,3 +9,6 @@ results
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Playwright MCP snapshots
+.playwright-mcp/

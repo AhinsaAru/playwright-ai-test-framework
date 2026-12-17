@@ -26,6 +26,16 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'firefox',
+      testMatch: ['seed.spec.ts', 'ui/**/*.spec.ts'],
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: ['seed.spec.ts', 'ui/**/*.spec.ts'],
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
       name: 'api',
       testMatch: 'api/**/*.spec.ts',
       use: {},
