@@ -15,6 +15,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     navigationTimeout: 30_000,
+    /* The site marks elements with data-qa, so getByTestId('login-email') targets [data-qa="login-email"]. */
+    testIdAttribute: 'data-qa',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -24,6 +26,16 @@ export default defineConfig({
       name: 'chromium',
       testMatch: ['seed.spec.ts', 'ui/**/*.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      testMatch: ['seed.spec.ts', 'ui/**/*.spec.ts'],
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: ['seed.spec.ts', 'ui/**/*.spec.ts'],
+      use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'api',

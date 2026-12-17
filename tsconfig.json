@@ -10,6 +10,7 @@
     "noEmit": true,
     "types": ["node"],
     "paths": {
+      "@fixtures": ["./fixtures/index.ts"],
       "@pages/*": ["./pages/*"],
       "@fixtures/*": ["./fixtures/*"],
       "@utils/*": ["./utils/*"]
