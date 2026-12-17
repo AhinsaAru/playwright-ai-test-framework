@@ -1,0 +1,9 @@
+node_modules
+test-results
+playwright-report
+results
+package-lock.json
+.github/modernize
+*.md
+.github
+.vscode
