@@ -8,6 +8,7 @@ export class HomePage extends BasePage {
   readonly featuresItems: Locator;
   readonly recommendedItemsHeading: Locator;
   readonly recommendedItems: Locator;
+  readonly categoryHeading: Locator;
   readonly categorySidebar: Locator;
   readonly brandsSidebar: Locator;
   readonly cartModal: CartModal;
@@ -22,6 +23,7 @@ export class HomePage extends BasePage {
     this.featuresItems = page.locator('.features_items .product-image-wrapper');
     this.recommendedItemsHeading = page.getByRole('heading', { name: 'Recommended Items' });
     this.recommendedItems = page.locator('.recommended_items .productinfo');
+    this.categoryHeading = page.getByRole('heading', { name: 'Category' });
     this.categorySidebar = page.locator('#accordian');
     this.brandsSidebar = page.locator('.brands-name');
     this.cartModal = new CartModal(page);
@@ -58,9 +60,22 @@ export class HomePage extends BasePage {
       .click();
   }
 
+  /**
+   * Panel toggle for "Women", "Men" or "Kids". Matched by href: a name match for "Men"
+   * would also hit "Women".
+   */
+  categoryToggle(category: string): Locator {
+    return this.categorySidebar.locator(`a[href="#${category}"]`);
+  }
+
+  /** Sub-category link inside a category panel, e.g. ("Women", "Dress"). */
+  subCategoryLink(category: string, subCategory: string): Locator {
+    return this.categorySidebar.locator(`#${category}`).getByRole('link', { name: subCategory });
+  }
+
   async openCategory(category: string, subCategory: string): Promise<void> {
-    await this.categorySidebar.getByRole('link', { name: category }).click();
-    await this.categorySidebar.locator(`#${category}`).getByRole('link', { name: subCategory }).click();
+    await this.categoryToggle(category).click();
+    await this.subCategoryLink(category, subCategory).click();
   }
 
   async openBrand(brand: string): Promise<void> {

@@ -156,7 +156,7 @@ in `utils/data/userFactory.ts`. Use a unique `@example.com` email.
 | 3 | Click "View Product" on the first product. | URL is `/product_details/1`. |
 | 4 | Check the review section. | The "Write Your Review" tab is visible and active. It holds the fields "Your Name", "Email Address" and "Add Review Here!", and a "Submit" button. |
 | 5 | Fill name, email and review. | Values are accepted. |
-| 6 | Click "Submit" (`#button-review`). | The message "Thank you for your review." appears straight away. The page does not navigate, and the fields are cleared. |
+| 6 | Click "Submit" (`#button-review`). | The message "Thank you for your review." appears straight away. The page does not navigate. About 2 seconds later the message hides and the fields are cleared. |
 
 **Success criteria:** the success message appears after submitting.
 **Failure conditions:** no message appears, or the page navigates or reloads with an error.
@@ -165,6 +165,7 @@ in `utils/data/userFactory.ts`. Use a unique `@example.com` email.
 - All three review fields are HTML-`required`. Submitting with an empty field is blocked by browser validation, and no message appears.
 
 **Site differences**
-- The success message is **temporary**: it is visible straight after submitting and hidden again within about 4 seconds.
+- The success message is **temporary**: it is visible straight after submitting and hidden again after 2 seconds (`setTimeout(..., 2000)` in the page script), when the fields are also cleared.
   Assert it right after the click with an auto-waiting visibility check. Never add a fixed wait first.
+- The submit handler is an inline script at the end of `<body>`. Submitting before DOMContentLoaded posts the form natively and reloads the page with `?review=...`.
 - The submitted review is not shown anywhere on the page afterwards. Only the message confirms it.

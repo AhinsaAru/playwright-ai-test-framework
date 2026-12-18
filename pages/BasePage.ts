@@ -24,6 +24,15 @@ export abstract class BasePage {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
 
+  /**
+   * Waits until the site's scripts are attached. jQuery and the inline handlers (review form,
+   * cart, subscription) load synchronously at the end of <body>, so forms are visible before
+   * their handlers exist; DOMContentLoaded fires only after those scripts have run.
+   */
+  async waitForScripts(): Promise<void> {
+    await this.page.waitForLoadState('domcontentloaded');
+  }
+
   async scrollToBottom(): Promise<void> {
     await this.footer.root.scrollIntoViewIfNeeded();
   }

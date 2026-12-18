@@ -12,8 +12,14 @@ export class ProductsPage extends BasePage {
   readonly searchButton: Locator;
   readonly productCards: Locator;
   readonly productNames: Locator;
+  /** One per card (the card's static part, not its hover overlay), like the three below. */
+  readonly productPrices: Locator;
+  readonly productAddToCartButtons: Locator;
+  readonly productViewLinks: Locator;
   readonly categorySidebar: Locator;
+  readonly brandsHeading: Locator;
   readonly brandsSidebar: Locator;
+  readonly brandLinks: Locator;
   readonly cartModal: CartModal;
 
   constructor(page: Page) {
@@ -26,8 +32,15 @@ export class ProductsPage extends BasePage {
     this.searchButton = page.locator('#submit_search');
     this.productCards = page.locator('.features_items .product-image-wrapper');
     this.productNames = page.locator('.features_items .productinfo p');
+    this.productPrices = page.locator('.features_items .productinfo h2');
+    this.productAddToCartButtons = page
+      .locator('.features_items .productinfo')
+      .getByText('Add to cart');
+    this.productViewLinks = this.productCards.getByRole('link', { name: 'View Product' });
     this.categorySidebar = page.locator('#accordian');
+    this.brandsHeading = page.getByRole('heading', { name: 'Brands' });
     this.brandsSidebar = page.locator('.brands-name');
+    this.brandLinks = this.brandsSidebar.getByRole('link');
     this.cartModal = new CartModal(page);
   }
 
@@ -65,13 +78,37 @@ export class ProductsPage extends BasePage {
     await this.productCards.nth(index).getByRole('link', { name: 'View Product' }).click();
   }
 
+  /**
+   * Panel toggle for "Women", "Men" or "Kids". Matched by href: a name match for "Men"
+   * would also hit "Women".
+   */
+  categoryToggle(category: string): Locator {
+    return this.categorySidebar.locator(`a[href="#${category}"]`);
+  }
+
+  /** Sub-category link inside a category panel, e.g. ("Women", "Dress"). */
+  subCategoryLink(category: string, subCategory: string): Locator {
+    return this.categorySidebar.locator(`#${category}`).getByRole('link', { name: subCategory });
+  }
+
   /** Category names are "Women", "Men", "Kids"; sub-categories e.g. "Dress", "Tshirts". */
   async openCategory(category: string, subCategory: string): Promise<void> {
-    await this.categorySidebar.getByRole('link', { name: category }).click();
-    await this.categorySidebar.locator(`#${category}`).getByRole('link', { name: subCategory }).click();
+    await this.categoryToggle(category).click();
+    await this.subCategoryLink(category, subCategory).click();
+  }
+
+  /** Brand link; its text includes the product count, e.g. "(6)Polo". */
+  brandLink(brand: string): Locator {
+    return this.brandsSidebar.getByRole('link', { name: brand });
+  }
+
+  /** Product count shown next to the brand in the sidebar. */
+  async brandProductCount(brand: string): Promise<number> {
+    const text = await this.brandLink(brand).locator('span').textContent();
+    return Number(text?.replace(/\D/g, ''));
   }
 
   async openBrand(brand: string): Promise<void> {
-    await this.brandsSidebar.getByRole('link', { name: brand }).click();
+    await this.brandLink(brand).click();
   }
 }
