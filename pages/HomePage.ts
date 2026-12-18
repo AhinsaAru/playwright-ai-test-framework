@@ -4,6 +4,8 @@ import { CartModal } from './components/CartModal';
 
 export class HomePage extends BasePage {
   readonly carouselTitle: Locator;
+  /** Heading of the carousel slide currently shown; all 3 slides share the same text. */
+  readonly activeCarouselTitle: Locator;
   readonly featuresItemsHeading: Locator;
   readonly featuresItems: Locator;
   readonly recommendedItemsHeading: Locator;
@@ -22,6 +24,9 @@ export class HomePage extends BasePage {
       .locator('#slider')
       .getByRole('heading', { name: 'Full-Fledged practice website for Automation Engineers' })
       .first();
+    this.activeCarouselTitle = page
+      .locator('#slider-carousel .item.active')
+      .getByRole('heading', { name: 'Full-Fledged practice website for Automation Engineers' });
     this.featuresItemsHeading = page.getByRole('heading', { name: 'Features Items' });
     this.featuresItems = page.locator('.features_items .product-image-wrapper');
     this.recommendedItemsHeading = page.getByRole('heading', { name: 'Recommended Items' });

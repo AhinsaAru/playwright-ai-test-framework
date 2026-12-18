@@ -37,8 +37,16 @@ export abstract class BasePage {
     await this.footer.root.scrollIntoViewIfNeeded();
   }
 
+  /** Scrolls back to the top the way a user would, with the mouse wheel (not the scroll-up arrow). */
   async scrollToTop(): Promise<void> {
-    await this.header.root.scrollIntoViewIfNeeded();
+    const height = await this.page.evaluate(() => document.documentElement.scrollHeight);
+    await this.page.mouse.move(640, 360);
+    await this.page.mouse.wheel(0, -height);
+  }
+
+  /** Current vertical scroll position in CSS pixels. */
+  async scrollY(): Promise<number> {
+    return this.page.evaluate(() => window.scrollY);
   }
 
   async clickScrollUpArrow(): Promise<void> {

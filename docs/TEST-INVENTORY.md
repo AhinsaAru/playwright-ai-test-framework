@@ -21,11 +21,11 @@ mandatory review.
 | TC03 | Login User with incorrect email and password | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC04 | Logout User | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC05 | Register User with existing email | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
-| TC06 | Contact Us Form | `playwright-test-generator` | Not started |
-| TC07 | Verify Test Cases Page | `playwright-test-generator` | Not started |
+| TC06 | Contact Us Form | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC07 | Verify Test Cases Page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC08 | Verify All Products and product detail page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC09 | Search Product | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
-| TC10 | Verify Subscription in home page | `playwright-test-generator` | Not started |
+| TC10 | Verify Subscription in home page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC11 | Verify Subscription in Cart page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC12 | Add Products in Cart | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC13 | Verify Product quantity in Cart | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
@@ -40,8 +40,8 @@ mandatory review.
 | TC22 | Add to cart from Recommended items | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC23 | Verify address details in checkout page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC24 | Download Invoice after purchase order | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
-| TC25 | Verify Scroll Up using 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Not started |
-| TC26 | Verify Scroll Up without 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Not started |
+| TC25 | Verify Scroll Up using 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC26 | Verify Scroll Up without 'Arrow' button and Scroll Down functionality | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 
 ## API scenarios
 
