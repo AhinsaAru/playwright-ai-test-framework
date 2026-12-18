@@ -9,6 +9,7 @@ export class CartPage extends BasePage {
   readonly emptyCartMessage: Locator;
   readonly proceedToCheckoutButton: Locator;
   readonly checkoutModal: Locator;
+  readonly checkoutModalMessage: Locator;
   readonly checkoutModalRegisterLoginLink: Locator;
   readonly checkoutModalContinueButton: Locator;
 
@@ -20,8 +21,15 @@ export class CartPage extends BasePage {
     this.emptyCartMessage = page.getByText('Cart is empty!');
     this.proceedToCheckoutButton = page.getByText('Proceed To Checkout');
     this.checkoutModal = page.locator('#checkoutModal');
-    this.checkoutModalRegisterLoginLink = this.checkoutModal.getByRole('link', { name: 'Register / Login' });
-    this.checkoutModalContinueButton = this.checkoutModal.getByRole('button', { name: 'Continue On Cart' });
+    this.checkoutModalMessage = this.checkoutModal.getByText(
+      'Register / Login account to proceed on checkout.',
+    );
+    this.checkoutModalRegisterLoginLink = this.checkoutModal.getByRole('link', {
+      name: 'Register / Login',
+    });
+    this.checkoutModalContinueButton = this.checkoutModal.getByRole('button', {
+      name: 'Continue On Cart',
+    });
   }
 
   async open(): Promise<void> {
@@ -33,7 +41,9 @@ export class CartPage extends BasePage {
   }
 
   row(productName: string): Locator {
-    return this.cartRows.filter({ has: this.page.getByRole('link', { name: productName, exact: true }) });
+    return this.cartRows.filter({
+      has: this.page.getByRole('link', { name: productName, exact: true }),
+    });
   }
 
   rowPrice(productName: string): Locator {
@@ -49,11 +59,15 @@ export class CartPage extends BasePage {
   }
 
   async removeProduct(productName: string): Promise<void> {
+    // cart.js attaches the remove handler at the end of <body>; a click before that does nothing.
+    await this.waitForScripts();
     // Icon-only "x" link with no accessible name, so its CSS class is used.
     await this.row(productName).locator('.cart_quantity_delete').click();
   }
 
   async proceedToCheckout(): Promise<void> {
+    // For a guest the button opens a script-driven modal, so wait for the page's scripts.
+    await this.waitForScripts();
     await this.proceedToCheckoutButton.click();
   }
 

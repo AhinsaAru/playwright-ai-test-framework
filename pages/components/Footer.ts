@@ -8,7 +8,7 @@ export class Footer {
   readonly subscribeButton: Locator;
   readonly subscriptionSuccessMessage: Locator;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.root = page.locator('#footer');
     this.subscriptionHeading = this.root.getByRole('heading', { name: 'Subscription' });
     this.subscriptionEmailInput = this.root.getByPlaceholder('Your email address');
@@ -18,6 +18,8 @@ export class Footer {
   }
 
   async subscribe(email: string): Promise<void> {
+    // subscription.js loads at the end of <body>; without it the click does nothing.
+    await this.page.waitForLoadState('domcontentloaded');
     await this.subscriptionEmailInput.fill(email);
     await this.subscribeButton.click();
   }

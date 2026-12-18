@@ -14,6 +14,7 @@ export class ProductDetailPage extends BasePage {
   readonly quantityInput: Locator;
   readonly addToCartButton: Locator;
   readonly writeYourReviewTab: Locator;
+  readonly writeYourReviewTabItem: Locator;
   readonly reviewNameInput: Locator;
   readonly reviewEmailInput: Locator;
   readonly reviewTextInput: Locator;
@@ -34,6 +35,10 @@ export class ProductDetailPage extends BasePage {
     this.quantityInput = page.locator('#quantity');
     this.addToCartButton = this.productInformation.getByRole('button', { name: 'Add to cart' });
     this.writeYourReviewTab = page.getByRole('link', { name: 'Write Your Review' });
+    // Bootstrap marks the selected tab with class "active" on its <li>.
+    this.writeYourReviewTabItem = page
+      .locator('.nav-tabs li')
+      .filter({ has: this.writeYourReviewTab });
     this.reviewNameInput = page.getByPlaceholder('Your Name', { exact: true });
     this.reviewEmailInput = page.getByPlaceholder('Email Address', { exact: true });
     this.reviewTextInput = page.getByPlaceholder('Add Review Here!');
@@ -56,10 +61,13 @@ export class ProductDetailPage extends BasePage {
 
   async addToCart(quantity?: number): Promise<void> {
     if (quantity !== undefined) await this.setQuantity(quantity);
+    await this.waitForScripts();
     await this.addToCartButton.click();
   }
 
   async submitReview(name: string, email: string, review: string): Promise<void> {
+    // Without the inline submit handler the form posts natively and the page reloads.
+    await this.waitForScripts();
     await this.reviewNameInput.fill(name);
     await this.reviewEmailInput.fill(email);
     await this.reviewTextInput.fill(review);

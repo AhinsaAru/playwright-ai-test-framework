@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Download, Locator, Page } from '@playwright/test';
 import type { PaymentCard } from '@utils/types';
 import { BasePage } from './BasePage';
 
@@ -11,6 +11,7 @@ export class PaymentPage extends BasePage {
   readonly expiryMonthInput: Locator;
   readonly expiryYearInput: Locator;
   readonly payAndConfirmButton: Locator;
+  readonly orderSuccessMessage: Locator;
   readonly orderPlacedHeading: Locator;
   readonly orderConfirmedMessage: Locator;
   readonly downloadInvoiceButton: Locator;
@@ -25,6 +26,9 @@ export class PaymentPage extends BasePage {
     this.expiryMonthInput = page.getByTestId('expiry-month');
     this.expiryYearInput = page.getByTestId('expiry-year');
     this.payAndConfirmButton = page.getByTestId('pay-button');
+    // Hidden in the card form; an inline script un-hides it on submit, but the submit is not stopped,
+    // so it is on screen only for the few milliseconds before /payment_done loads.
+    this.orderSuccessMessage = page.getByText('Your order has been placed successfully!');
     this.orderPlacedHeading = page.getByTestId('order-placed');
     this.orderConfirmedMessage = page.getByText('Congratulations! Your order has been confirmed!');
     this.downloadInvoiceButton = page.getByRole('link', { name: 'Download Invoice' });
@@ -42,6 +46,13 @@ export class PaymentPage extends BasePage {
     await this.expiryMonthInput.fill(card.expiryMonth);
     await this.expiryYearInput.fill(card.expiryYear);
     await this.payAndConfirmButton.click();
+  }
+
+  /** Clicks "Download Invoice" and returns the download it starts. */
+  async downloadInvoice(): Promise<Download> {
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.downloadInvoiceButton.click();
+    return downloadPromise;
   }
 
   async continue(): Promise<void> {

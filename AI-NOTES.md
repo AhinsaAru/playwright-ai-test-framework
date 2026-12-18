@@ -9,3 +9,82 @@ not observed.
 `Test ID · Agent (planner/generator/healer) · What the AI did wrong · Fix applied · Category (locator / wait / assertion / logic / flaky / hallucinated step)`
 
 ## Entries
+
+### Batch 5B: Products (TC08, TC09, TC18, TC19, TC21)
+
+Drafted, reviewed and healed with Claude Code acting in the generator and healer roles (not the
+Copilot `playwright-test-generator`), with locators checked through the `playwright-test` MCP server.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC08, TC09, TC18, TC19, TC21 | generator (Claude Code) | Wrapped each test in `test.describe('TCNN: …')` with a free-text test title instead of the required "TCNN Title" format. | Renamed to a single `test('TC08 Verify All Products and product detail page')` etc. | structure |
+| TC08 | generator (Claude Code) | Checked price, name, "Add to cart" and "View Product" on the first card only; the plan requires every card. | Asserts the price format and a non-empty name on every card, and that "Add to cart" and "View Product" counts equal the card count. | assertion |
+| TC08 | generator (Claude Code) | Built card locators (`.productinfo`, `getByText`) inside the test. | Moved to `ProductsPage` as `productPrices`, `productAddToCartButtons` and `productViewLinks`. | structure |
+| TC09 | generator (Claude Code) | Only checked that result names contain "jeans"; the plan's "exactly the matching products" was not verified. | Compares the listed names with `POST /api/searchProduct` results through the `apiClient` fixture, then also checks the name match. | assertion |
+| TC18 | generator (Claude Code) | Checked only the Dress and Tshirts links; skipped Tops, Saree, Jeans and the Women panel collapsing when Men opens. | Asserts all sub-category links of each opened panel and that Women > Dress is hidden after opening Men. | assertion |
+| TC19 | generator (Claude Code) | Skipped the plan's check of 8 brand links, each with a product count. | Asserts 8 brand links whose text starts with "(N)". | assertion |
+| TC19 | generator (Claude Code) | The added count pattern `/^\(\d+\)/` assumed no leading text, but link text is " (6)Polo"; failed on all three browsers. | Pattern `/^\s*\(\d+\)\s*\S/`. | assertion |
+| TC21 | generator (Claude Code) | Skipped the plan's checks that the review tab is active, Submit is shown, the page does not navigate, and email/review fields are cleared. | Added `writeYourReviewTabItem` (`toHaveClass(/active/)`), Submit visibility, URL unchanged, and all three fields empty. | assertion |
+| TC21 | generator (Claude Code) | Submitted the review as soon as the form was visible. The submit handler is an inline script at the end of `<body>`, so a fast submit posted the form natively and reloaded the page with `?review=…` (2 of 12 runs failed, Chromium and Firefox). | New `BasePage.waitForScripts()` (waits for DOMContentLoaded) called in `ProductDetailPage.submitReview()`; 15/15 passes across three browsers afterwards. | flaky |
+| TC21 | planner | The plan said the success message hides "within about 4 seconds" and the fields clear straight away; the page script hides it and clears the fields together after 2 seconds. | Corrected `specs/ui-products.md` from the page source (`setTimeout(…, 2000)`). | logic |
+
+### Batch 5A: Authentication (TC01–TC05)
+
+The specs were generated before this review (commit `94b142f`; the commit does not record which agent
+wrote them). Reviewed by Claude Code in the qa-reviewer role; no healing was needed.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC01–TC05 | generator (source not recorded) | Wrapped each test in `test.describe('TCNN: …')` with a free-text title instead of the required "TCNN Title" format. | Renamed to a single `test('TC01 Register User')` etc. | structure |
+| TC01 | generator (source not recorded) | Asserted only the headings; skipped most plan results: logo and highlighted Home link, the URL after every step, the Address Information section, pre-filled name, pre-filled and disabled email, both checkboxes checked, the created/deleted message texts, and the Logout / Delete Account / Signup / Login header changes. | Added every listed assertion; added `accountCreatedMessage` and `accountDeletedMessage` to `AccountStatusPage`. | assertion |
+| TC02 | generator (source not recorded) | No URL checks (`/login`, `/`, `/delete_account`) and stopped before the plan's final "Continue" step, so the logged-out end state was never verified. | Added the URL checks and the Continue step with logged-out assertions. | assertion |
+| TC03 | generator (source not recorded) | Did not check that the URL stays `/login` or that "Signup / Login" is still shown, and only checked the error's visibility, not its text. | Added the URL and header checks; the error is asserted with `toHaveText`. | assertion |
+| TC04 | generator (source not recorded) | Did not check that "Logout" and "Delete Account" disappear and "Signup / Login" returns after logout; read the URL through `loginSignupPage.page` instead of the `page` fixture. | Added the header assertions; uses `page`. | assertion |
+| TC05 | generator (source not recorded) | Did not check the plan's key result that the account form is **not** shown and both forms remain; the error was only checked for visibility. | Asserts the account form is hidden, both form headings are visible, and the exact error text. | assertion |
+
+### Batch 5C: Cart (TC11, TC12, TC13, TC17, TC20, TC22)
+
+Drafted with the Playwright generator tools of the `playwright-test` MCP server (`generator_setup_page`,
+`generator_read_log`, `generator_write_test`), driven by Claude Code; reviewed and healed by Claude Code.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC11, TC12, TC13, TC17, TC20, TC22 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (so no ad blocking), used raw CSS locators (`#product-1 .cart_price`, `#cartModal .close-modal`, …) in the test body, no page objects, and wrapped each test in `test.describe('Cart')`. | Rewrote on `@fixtures` with `HomePage`, `ProductsPage`, `ProductDetailPage`, `CartPage`, `CartModal` and `Footer`; single "TCNN Title" test. | structure |
+| TC11 | generator (playwright-test MCP) | Hard-coded the subscription email (`gen-sub-tc11@example.com`), which collides between parallel runs; skipped the URL, breadcrumb, footer-in-view, input/button and "URL unchanged" checks. | `uniqueEmail('sub')`; added every listed assertion. | logic |
+| TC12 | generator (playwright-test MCP) | Asserted rows by hard-coded DOM ids (`#product-1`, `#product-2`); skipped the overlay contents after hover, the modal closing, the `/products` and `/view_cart` URLs, and the exact row count. | Rows matched by product name via `CartPage.row()`; added overlay, modal, URL and `toHaveCount(2)` checks. | assertion |
+| TC13 | generator (playwright-test MCP) | Opened `/product_details/1` directly instead of clicking "View Product" from the home page, skipping plan steps 1–3 and all detail-page checks; hard-coded the total "Rs. 2000". | Starts at `/` and uses `viewFeatureProductByIndex(0)`; checks every detail field and the initial quantity; total computed as price × 4. | hallucinated step |
+| TC17 | generator (playwright-test MCP) | Started at `/view_cart` and removed rows that a previous recording had put in the cart; in a fresh context the cart is empty and the test cannot pass. | Adds Blue Top and Men Tshirt itself (modal + Continue Shopping each), then removes them. | logic |
+| TC20 | generator (playwright-test MCP) | Left out the login and the post-login cart check, which are the point of the case; only counted rows once. | Logs in with the `testUser` fixture and asserts names, prices and quantities before and after login. | assertion |
+| TC22 | generator (playwright-test MCP) | Hard-coded "Stylish Dress" as the added product although the carousel rotates; skipped scrolling, the heading, the row count and the quantity. | `HomePage.addFirstActiveRecommendedProductToCart()` pins the product by id and returns its name; added the missing checks. | flaky |
+| TC17 | healer (Claude Code) | Existing `CartPage.removeProduct()` clicked "×" before `cart.js` attached its handler (end of `<body>`), so on Chromium nothing happened and the row stayed. The same race applied to add-to-cart and subscribe. | `waitForScripts()` before add-to-cart (`HomePage`, `ProductsPage`, `ProductDetailPage`), remove (`CartPage`) and subscribe (`Footer`); TC12/TC17/TC22 then passed 27/27 repeated runs. | flaky |
+
+**Site-caused failures (not AI mistakes):** later runs failed intermittently because the live site returned
+HTTP 503 (`add_to_cart/2`, `delete_cart/2`, `view_cart` — confirmed in traces), Cloudflare 520 pages, or
+"This website is under heavy load (queue full)" pages, mostly under parallel load. The tests were not changed
+to hide these; they belong to the Phase 7 stability work.
+
+### Batch 5D: Checkout (TC14, TC15, TC16, TC23, TC24)
+
+Drafted with the `playwright-test` MCP generator tools (`generator_setup_page`, `generator_read_log`,
+`generator_write_test`), driven by Claude Code, from a recorded session on the live site; the account created in
+the recording was deleted at its end. Reviewed and healed by Claude Code.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC14, TC15, TC16, TC23, TC24 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (no ad blocking, no user fixtures), raw `[data-qa=…]`/CSS locators in the test body, no page objects, `test.describe('Checkout')` wrapper. | Rewrote on `@fixtures` and the page objects; the plan's shared sub-flows live in `tests/ui/helpers/checkout.ts`. | structure |
+| TC14, TC15 | generator (playwright-test MCP) | Hard-coded the recording's registration data and email (`gen.checkout.20261218a@example.com`), so parallel runs collide and a failed run leaves the account behind. | Registration uses the `newUser` fixture (unique data, API cleanup if the UI delete does not run). | logic |
+| TC14 | generator (playwright-test MCP) | Opened the cart with `page.goto('/view_cart')` instead of clicking "Cart", checked only the start of the modal text ("Register / Login account to") and only "Mrs. Jane Doe" in the delivery block; skipped the modal's buttons, "Account Created!", the logged-in check, the cart surviving signup, the headings, the billing block, the order rows and total, and the payment/confirmation checks. | Every step goes through the UI and every listed result is asserted; both address blocks are compared line for line with `expectedAddressLines()`. | hallucinated step |
+| TC15 | generator (playwright-test MCP) | Filled only part of the account form (no title, birth date, company or address 2) and added only Blue Top, yet expected `/payment_done/900` (Blue Top alone is Rs. 500). | Full registration through `registerThroughUi()`; both products added; total checked on `/checkout` and in the URL. | logic |
+| TC16 | generator (playwright-test MCP) | Logged in with the recording's credentials, an account that was deleted at the end of the recording. | Logs in with the `testUser` fixture (created through the API). | logic |
+| TC23 | generator (playwright-test MCP) | Opened `/checkout` directly without registering, logging in or adding a product, and checked only two address lines with `toContainText`. | Follows the plan's steps 1–10; checks all 8 lines of both blocks in order. | hallucinated step |
+| TC24 | generator (playwright-test MCP) | Started at `/payment_done/900` (only reachable after placing an order in the same session), and never checked the download's file name or content, or the empty cart afterwards. | Runs TC14's steps 1–12 first; asserts `invoice.txt`, the exact invoice text, the URL after download and the empty cart. | hallucinated step |
+| TC14, TC15, TC16, TC24 | healer (Claude Code) | Asserted the "Your order has been placed successfully!" flash by waiting for it before clicking Pay. The page script un-hides it on submit but does not stop the submit, so it is on screen for only milliseconds: missed in 5 of 15 runs. A second attempt held the POST with `page.route()`, which deadlocked `click()` (it waits for the started navigation) until the test timeout, and the text still did not show on Firefox. | Removed both. The test checks the message is present (hidden) in the card form, and relies on "Order Placed!" + "Congratulations! Your order has been confirmed!" as the plan's reliable confirmation. **This is weaker than the plan's step and needs a human decision.** | flaky |
+
+**Batch 5D, flash-message decision:** the user accepted the weaker check above for the
+"Your order has been placed successfully!" flash on 2026-12-18.
+
+**Site-caused failures (not AI mistakes):** run one at a time per browser (`--workers=1`), Chromium 5/5 and Firefox 5/5
+passed. On WebKit, TC16 and TC23 failed because the login page came back as Cloudflare "Error code 520" (screenshot
+heading: "Web server is returning an unknown error"); both passed when re-run unchanged. Earlier 3-worker runs also
+hit 520 pages, "queue full" pages and missing "Added!" modals (HTTP 503). This is left for Phase 7; no retries or
+waits were added.
