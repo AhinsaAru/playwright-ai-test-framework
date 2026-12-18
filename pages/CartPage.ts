@@ -9,6 +9,7 @@ export class CartPage extends BasePage {
   readonly emptyCartMessage: Locator;
   readonly proceedToCheckoutButton: Locator;
   readonly checkoutModal: Locator;
+  readonly checkoutModalMessage: Locator;
   readonly checkoutModalRegisterLoginLink: Locator;
   readonly checkoutModalContinueButton: Locator;
 
@@ -20,6 +21,9 @@ export class CartPage extends BasePage {
     this.emptyCartMessage = page.getByText('Cart is empty!');
     this.proceedToCheckoutButton = page.getByText('Proceed To Checkout');
     this.checkoutModal = page.locator('#checkoutModal');
+    this.checkoutModalMessage = this.checkoutModal.getByText(
+      'Register / Login account to proceed on checkout.',
+    );
     this.checkoutModalRegisterLoginLink = this.checkoutModal.getByRole('link', {
       name: 'Register / Login',
     });
@@ -62,6 +66,8 @@ export class CartPage extends BasePage {
   }
 
   async proceedToCheckout(): Promise<void> {
+    // For a guest the button opens a script-driven modal, so wait for the page's scripts.
+    await this.waitForScripts();
     await this.proceedToCheckoutButton.click();
   }
 

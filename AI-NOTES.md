@@ -62,3 +62,29 @@ Drafted with the Playwright generator tools of the `playwright-test` MCP server 
 HTTP 503 (`add_to_cart/2`, `delete_cart/2`, `view_cart` — confirmed in traces), Cloudflare 520 pages, or
 "This website is under heavy load (queue full)" pages, mostly under parallel load. The tests were not changed
 to hide these; they belong to the Phase 7 stability work.
+
+### Batch 5D: Checkout (TC14, TC15, TC16, TC23, TC24)
+
+Drafted with the `playwright-test` MCP generator tools (`generator_setup_page`, `generator_read_log`,
+`generator_write_test`), driven by Claude Code, from a recorded session on the live site; the account created in
+the recording was deleted at its end. Reviewed and healed by Claude Code.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC14, TC15, TC16, TC23, TC24 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (no ad blocking, no user fixtures), raw `[data-qa=…]`/CSS locators in the test body, no page objects, `test.describe('Checkout')` wrapper. | Rewrote on `@fixtures` and the page objects; the plan's shared sub-flows live in `tests/ui/helpers/checkout.ts`. | structure |
+| TC14, TC15 | generator (playwright-test MCP) | Hard-coded the recording's registration data and email (`gen.checkout.20261218a@example.com`), so parallel runs collide and a failed run leaves the account behind. | Registration uses the `newUser` fixture (unique data, API cleanup if the UI delete does not run). | logic |
+| TC14 | generator (playwright-test MCP) | Opened the cart with `page.goto('/view_cart')` instead of clicking "Cart", checked only the start of the modal text ("Register / Login account to") and only "Mrs. Jane Doe" in the delivery block; skipped the modal's buttons, "Account Created!", the logged-in check, the cart surviving signup, the headings, the billing block, the order rows and total, and the payment/confirmation checks. | Every step goes through the UI and every listed result is asserted; both address blocks are compared line for line with `expectedAddressLines()`. | hallucinated step |
+| TC15 | generator (playwright-test MCP) | Filled only part of the account form (no title, birth date, company or address 2) and added only Blue Top, yet expected `/payment_done/900` (Blue Top alone is Rs. 500). | Full registration through `registerThroughUi()`; both products added; total checked on `/checkout` and in the URL. | logic |
+| TC16 | generator (playwright-test MCP) | Logged in with the recording's credentials, an account that was deleted at the end of the recording. | Logs in with the `testUser` fixture (created through the API). | logic |
+| TC23 | generator (playwright-test MCP) | Opened `/checkout` directly without registering, logging in or adding a product, and checked only two address lines with `toContainText`. | Follows the plan's steps 1–10; checks all 8 lines of both blocks in order. | hallucinated step |
+| TC24 | generator (playwright-test MCP) | Started at `/payment_done/900` (only reachable after placing an order in the same session), and never checked the download's file name or content, or the empty cart afterwards. | Runs TC14's steps 1–12 first; asserts `invoice.txt`, the exact invoice text, the URL after download and the empty cart. | hallucinated step |
+| TC14, TC15, TC16, TC24 | healer (Claude Code) | Asserted the "Your order has been placed successfully!" flash by waiting for it before clicking Pay. The page script un-hides it on submit but does not stop the submit, so it is on screen for only milliseconds: missed in 5 of 15 runs. A second attempt held the POST with `page.route()`, which deadlocked `click()` (it waits for the started navigation) until the test timeout, and the text still did not show on Firefox. | Removed both. The test checks the message is present (hidden) in the card form, and relies on "Order Placed!" + "Congratulations! Your order has been confirmed!" as the plan's reliable confirmation. **This is weaker than the plan's step and needs a human decision.** | flaky |
+
+**Batch 5D, flash-message decision:** the user accepted the weaker check above for the
+"Your order has been placed successfully!" flash on 2026-12-18.
+
+**Site-caused failures (not AI mistakes):** run one at a time per browser (`--workers=1`), Chromium 5/5 and Firefox 5/5
+passed. On WebKit, TC16 and TC23 failed because the login page came back as Cloudflare "Error code 520" (screenshot
+heading: "Web server is returning an unknown error"); both passed when re-run unchanged. Earlier 3-worker runs also
+hit 520 pages, "queue full" pages and missing "Added!" modals (HTTP 503). This is left for Phase 7; no retries or
+waits were added.
