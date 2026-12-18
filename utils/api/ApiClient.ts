@@ -109,7 +109,10 @@ export class ApiClient {
     params?: Record<string, string>,
   ): Promise<ApiResponse<TBody>> {
     const response = await this.request.fetch(path, { method, form, params });
-    return { status: response.status(), body: await ApiClient.parse<TBody>(response, method, path) };
+    return {
+      status: response.status(),
+      body: await ApiClient.parse<TBody>(response, method, path),
+    };
   }
 
   /** The API answers with `Content-Type: text/html`, so parse the text explicitly. */

@@ -98,13 +98,56 @@ Claude Code, from one recorded session on the live site. Reviewed and healed by 
 | --- | --- | --- | --- | --- |
 | TC06, TC07, TC10, TC25, TC26 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (no ad blocking), raw CSS/`data-qa` locators in the test body, absolute `https://automationexercise.com/` URLs instead of `baseURL`, `test.describe('Misc')` wrapper. | Rewrote on `@fixtures` and the page objects (`homePage`, `contactUsPage`, `testCasesPage`, `footer`). | structure |
 | TC06 | generator (playwright-test MCP) | Hard-coded name and email, and the upload path as an absolute Windows path on this machine (`f:\Projects\…\sample-upload.txt`), which breaks on CI and other machines. | `buildContactMessage()` for the data; `SAMPLE_UPLOAD_FILE` in `utils/data/files.ts` resolves the new `utils/data/files/sample-upload.txt` relative to the repo. | logic |
-| TC06 | generator (playwright-test MCP) | Accepted the dialog with `page.once('dialog', …)` without asserting it was a confirm with "Press OK to proceed!"; skipped the URL, the three headings, the filled values and the attached file; clicked "Home" (by `.btn-success`) without checking it reached the home page. | `ContactUsPage.submit()` returns the dialog's type and message, which the test asserts; every result in the plan is asserted, including `/` and "Features Items" after "Home". | missing assertion |
-| TC07 | generator (playwright-test MCP) | Asserted only that "Test Case 1: Register User" is visible; no URL, page title, "Test Cases" heading or count of cases. | Asserts `/test_cases`, the exact title, the heading and 26 "Test Case N:" entries. | missing assertion |
-| TC10 | generator (playwright-test MCP) | Filled the footer email without scrolling to it, used a fixed email, skipped the footer heading/input/button checks and the "URL stays on `/`" check. | Scrolls to the footer and checks it is in the viewport, uses `uniqueEmail('sub')`, asserts the message straight after the click and the unchanged URL. | missing assertion |
-| TC25, TC26 | generator (playwright-test MCP) | Checked the hero heading with `.first()` + `toBeVisible()`. All 3 carousel slides share that heading, so `.first()` can pick a hidden slide, and "visible" passes even when the heading is scrolled out of view. No scroll-position checks; TC25 never checked the arrow was hidden at the top and shown after scrolling; TC26 never checked it hid again. | `HomePage.activeCarouselTitle` (heading in `.item.active`) with `toBeInViewport()`; `expect.poll` on `window.scrollY` (> 0 after scrolling down, 0 after scrolling up, no sleep); arrow hidden/visible checks. TC26 scrolls up with the mouse wheel (`BasePage.scrollToTop`), not the arrow. | missing assertion |
+| TC06 | generator (playwright-test MCP) | Accepted the dialog with `page.once('dialog', …)` without asserting it was a confirm with "Press OK to proceed!"; skipped the URL, the three headings, the filled values and the attached file; clicked "Home" (by `.btn-success`) without checking it reached the home page. | `ContactUsPage.submit()` returns the dialog's type and message, which the test asserts; every result in the plan is asserted, including `/` and "Features Items" after "Home". | assertion |
+| TC07 | generator (playwright-test MCP) | Asserted only that "Test Case 1: Register User" is visible; no URL, page title, "Test Cases" heading or count of cases. | Asserts `/test_cases`, the exact title, the heading and 26 "Test Case N:" entries. | assertion |
+| TC10 | generator (playwright-test MCP) | Filled the footer email without scrolling to it, used a fixed email, skipped the footer heading/input/button checks and the "URL stays on `/`" check. | Scrolls to the footer and checks it is in the viewport, uses `uniqueEmail('sub')`, asserts the message straight after the click and the unchanged URL. | assertion |
+| TC25, TC26 | generator (playwright-test MCP) | Checked the hero heading with `.first()` + `toBeVisible()`. All 3 carousel slides share that heading, so `.first()` can pick a hidden slide, and "visible" passes even when the heading is scrolled out of view. No scroll-position checks; TC25 never checked the arrow was hidden at the top and shown after scrolling; TC26 never checked it hid again. | `HomePage.activeCarouselTitle` (heading in `.item.active`) with `toBeInViewport()`; `expect.poll` on `window.scrollY` (> 0 after scrolling down, 0 after scrolling up, no sleep); arrow hidden/visible checks. TC26 scrolls up with the mouse wheel (`BasePage.scrollToTop`), not the arrow. | assertion |
 | TC06 | reviewer (Claude Code) | Existing page object: `ContactUsPage.submit()` clicked Submit before the inline script with `confirm()` could have run; a native submit before that script runs (the race fixed for TC21 in batch 5B) could skip the dialog; not seen in these runs. | `submit()` now waits for `waitForScripts()` first. | flaky |
 | TC07 | healer (Claude Code) | Claude's own rewrite asserted `toHaveText(/^Test Case 1:/)`. A regex is matched against the raw text, which starts with whitespace on this page, so it failed. | Exact string `'Test Case 1: Register User'` (string matching normalises whitespace). | locator |
 
 **Site-caused failures (not AI mistakes):** in the first run on all 3 browsers, WebKit TC06 failed because the home page
 returned "This website is under heavy load (queue full)" after clicking "Home"; it passed when re-run unchanged, and a
 full second run passed 15/15.
+
+### Phase 6: API (API01–API14)
+
+The specs were written by `api-test-engineer` (commit `94b142f`) and reviewed against the Phase 6 checklist by
+Claude Code acting as `qa-reviewer`. Before the review, every endpoint was called directly with a throwaway account
+(deleted afterwards) to record what the live API really returns; see the table below.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| API01–API14 | api-test-engineer | Wrapped each file in `test.describe('API01: …')` and gave tests descriptive titles ("GET /api/productsList returns every product") instead of the required "API01 Get All Products List" format. | One top-level test per scenario titled "APInn Title"; extra cases in the same file add a suffix (API01 error check, API05 per term, API10 per case). | structure |
+| API11 | api-test-engineer | Cleaned up with its own `try/finally` that ignored the `deleteAccount` result, so a failed delete would leave the account behind silently; checked only `name` and `email` of the created user, and not the HTTP status of the follow-up call. | Uses the `newUser` fixture (teardown deletes the account and fails loudly if the delete is rejected); asserts HTTP 200 and the full `user` object with `expectedUserDetail()`. | logic |
+| API12 | api-test-engineer | Proved the deletion only through `verifyLogin`; did not check that `getUserDetailByEmail` stops finding the account, or the HTTP status of the follow-up calls. | Also asserts `getUserDetailByEmail` returns `responseCode` 404 "Account not found with this email, try another email!", and HTTP 200 on both follow-up calls. | assertion |
+| API13 | api-test-engineer | Checked the updated name and address fields but not `title`, `birth_day`, `birth_month` or `birth_year`, which `updateAccount` also changes (confirmed against the live API). | Asserts the whole `user` object with `expectedUserDetail(updated)`. | assertion |
+| API05 | api-test-engineer | Checked only that results exist and have the product shape, so a search that ignored the term and returned all 34 products would still pass. | Every result must contain the term in its name or category (`matchesSearchTerm`; checked live: all 14/6/3 results for top/tshirt/jean match). | assertion |
+| API01, API03, API05 | api-test-engineer | Used `toMatchObject(productShape)`/`toMatchObject(brandShape)`, which ignores extra fields, so the shape check would not catch a changed payload. | `toEqual` with the same shapes (exact keys). | assertion |
+
+#### API behaviour: HTTP 200 with the real code in `responseCode`
+
+Every endpoint answers **HTTP 200** with `Content-Type: text/html`, even for errors. The real result is the JSON body's
+`responseCode` (and `message`), so every API test asserts the HTTP status **and** the body's `responseCode` and
+message or data. `ApiClient` parses the body as JSON explicitly because of the `text/html` content type. API01's second
+test checks this behaviour first, as the project instructions require.
+
+Observed on 2026-12-18 (direct calls, then the `api` project run):
+
+| API ID | Endpoint | Method | Expected (api_list) | Actual HTTP status | Actual responseCode |
+| --- | --- | --- | --- | --- | --- |
+| API01 | /api/productsList | GET | 200, products list | 200 | 200 (34 products) |
+| API02 | /api/productsList | POST | 405, method not supported | 200 | 405 |
+| API03 | /api/brandsList | GET | 200, brands list | 200 | 200 (34 entries) |
+| API04 | /api/brandsList | PUT | 405, method not supported | 200 | 405 |
+| API05 | /api/searchProduct | POST | 200, searched products | 200 | 200 (top: 14 products) |
+| API06 | /api/searchProduct (no `search_product`) | POST | 400, parameter missing | 200 | 400 |
+| API07 | /api/verifyLogin | POST | 200, "User exists!" | 200 | 200 |
+| API08 | /api/verifyLogin (no `email`) | POST | 400, parameter missing | 200 | 400 |
+| API09 | /api/verifyLogin | DELETE | 405, method not supported | 200 | 405 |
+| API10 | /api/verifyLogin (invalid details) | POST | 404, "User not found!" | 200 | 404 |
+| API11 | /api/createAccount | POST | 201, "User created!" | 200 | 201 |
+| API12 | /api/deleteAccount | DELETE | 200, "Account deleted!" | 200 | 200 (404 "Account not found!" when repeated) |
+| API13 | /api/updateAccount | PUT | 200, "User updated!" | 200 | 200 |
+| API14 | /api/getUserDetailByEmail | GET | 200, user detail | 200 | 200 (404 after the account is deleted) |
+
+`getUserDetailByEmail` does not return the mobile number, although `createAccount`/`updateAccount` accept it.
