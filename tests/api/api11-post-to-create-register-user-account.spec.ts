@@ -1,21 +1,14 @@
 import { expect, test } from '@fixtures';
-import { ApiMessage } from '@utils/api/schemas';
-import { buildUser } from '@utils/data/userFactory';
+import { ApiMessage, expectedUserDetail } from '@utils/api/schemas';
 
-test.describe('API11: POST To Create/Register User Account', () => {
-  test('POST /api/createAccount registers a new user', async ({ apiClient }) => {
-    const user = buildUser();
+// newUser is unregistered data; its fixture deletes the account afterwards, even on failure.
+test('API11 POST To Create/Register User Account', async ({ apiClient, newUser }) => {
+  const { status, body } = await apiClient.createAccount(newUser);
 
-    try {
-      const { status, body } = await apiClient.createAccount(user);
-      expect(status).toBe(200);
-      expect(body).toEqual({ responseCode: 201, message: ApiMessage.userCreated });
+  expect(status).toBe(200);
+  expect(body).toEqual({ responseCode: 201, message: ApiMessage.userCreated });
 
-      const detail = await apiClient.getUserDetailByEmail(user.email);
-      expect(detail.body.responseCode).toBe(200);
-      expect(detail.body.user).toMatchObject({ name: user.name, email: user.email });
-    } finally {
-      await apiClient.deleteAccount(user.email, user.password);
-    }
-  });
+  const detail = await apiClient.getUserDetailByEmail(newUser.email);
+  expect(detail.status).toBe(200);
+  expect(detail.body).toEqual({ responseCode: 200, user: expectedUserDetail(newUser) });
 });

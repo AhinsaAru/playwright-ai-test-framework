@@ -51,17 +51,17 @@ locally; it becomes **Done** after `qa-reviewer` review.
 
 | ID | Title | Owner agent | Status |
 | --- | --- | --- | --- |
-| API01 | Get All Products List | `api-test-engineer` | Passing (awaiting review) |
-| API02 | POST To All Products List | `api-test-engineer` | Passing (awaiting review) |
-| API03 | Get All Brands List | `api-test-engineer` | Passing (awaiting review) |
-| API04 | PUT To All Brands List | `api-test-engineer` | Passing (awaiting review) |
-| API05 | POST To Search Product | `api-test-engineer` | Passing (awaiting review) |
-| API06 | POST To Search Product without search_product parameter | `api-test-engineer` | Passing (awaiting review) |
-| API07 | POST To Verify Login with valid details | `api-test-engineer` | Passing (awaiting review) |
-| API08 | POST To Verify Login without email parameter | `api-test-engineer` | Passing (awaiting review) |
-| API09 | DELETE To Verify Login | `api-test-engineer` | Passing (awaiting review) |
-| API10 | POST To Verify Login with invalid details | `api-test-engineer` | Passing (awaiting review) |
-| API11 | POST To Create/Register User Account | `api-test-engineer` | Passing (awaiting review) |
-| API12 | DELETE METHOD To Delete User Account | `api-test-engineer` | Passing (awaiting review) |
-| API13 | PUT METHOD To Update User Account | `api-test-engineer` | Passing (awaiting review) |
-| API14 | GET user account detail by email | `api-test-engineer` | Passing (awaiting review) |
+| API01 | Get All Products List | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API02 | POST To All Products List | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API03 | Get All Brands List | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API04 | PUT To All Brands List | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API05 | POST To Search Product | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API06 | POST To Search Product without search_product parameter | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API07 | POST To Verify Login with valid details | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API08 | POST To Verify Login without email parameter | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API09 | DELETE To Verify Login | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API10 | POST To Verify Login with invalid details | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API11 | POST To Create/Register User Account | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API12 | DELETE METHOD To Delete User Account | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API13 | PUT METHOD To Update User Account | `api-test-engineer` | Done (reviewed; passing in the api project) |
+| API14 | GET user account detail by email | `api-test-engineer` | Done (reviewed; passing in the api project) |

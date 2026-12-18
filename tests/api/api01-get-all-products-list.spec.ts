@@ -1,27 +1,24 @@
 import { expect, test } from '@fixtures';
-import { productShape } from '@utils/api/schemas';
+import { ApiMessage, productShape } from '@utils/api/schemas';
 
-test.describe('API01: Get All Products List', () => {
-  test('GET /api/productsList returns every product', async ({ apiClient }) => {
-    const { status, body } = await apiClient.productsList();
+test('API01 Get All Products List', async ({ apiClient }) => {
+  const { status, body } = await apiClient.productsList();
 
-    expect(status).toBe(200);
-    expect(body.responseCode).toBe(200);
-    expect(body.products).toBeDefined();
-    expect(body.products?.length).toBeGreaterThan(0);
-    for (const product of body.products ?? []) {
-      expect(product).toMatchObject(productShape);
-    }
-  });
+  expect(status).toBe(200);
+  expect(body.responseCode).toBe(200);
+  expect(body.products?.length).toBeGreaterThan(0);
+  for (const product of body.products ?? []) {
+    expect(product).toEqual(productShape);
+  }
+});
 
-  // Required by the project instructions: prove HTTP status alone cannot be trusted,
-  // because the API reports errors inside an HTTP 200 response.
-  test('API errors arrive with HTTP 200, so tests must assert body.responseCode', async ({
-    apiClient,
-  }) => {
-    const { status, body } = await apiClient.postProductsList();
+// Required by the project instructions: prove in the first API test that HTTP status alone
+// cannot be trusted. Every endpoint answers HTTP 200; the real result is body.responseCode.
+test('API01 Get All Products List: errors arrive as HTTP 200 with the code in the body', async ({
+  apiClient,
+}) => {
+  const { status, body } = await apiClient.postProductsList();
 
-    expect(status).toBe(200);
-    expect(body.responseCode).toBe(405);
-  });
+  expect(status).toBe(200);
+  expect(body).toEqual({ responseCode: 405, message: ApiMessage.methodNotSupported });
 });
