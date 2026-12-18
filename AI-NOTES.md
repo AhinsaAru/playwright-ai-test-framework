@@ -27,3 +27,17 @@ Copilot `playwright-test-generator`), with locators checked through the `playwri
 | TC21 | generator (Claude Code) | Skipped the plan's checks that the review tab is active, Submit is shown, the page does not navigate, and email/review fields are cleared. | Added `writeYourReviewTabItem` (`toHaveClass(/active/)`), Submit visibility, URL unchanged, and all three fields empty. | assertion |
 | TC21 | generator (Claude Code) | Submitted the review as soon as the form was visible. The submit handler is an inline script at the end of `<body>`, so a fast submit posted the form natively and reloaded the page with `?review=…` (2 of 12 runs failed, Chromium and Firefox). | New `BasePage.waitForScripts()` (waits for DOMContentLoaded) called in `ProductDetailPage.submitReview()`; 15/15 passes across three browsers afterwards. | flaky |
 | TC21 | planner | The plan said the success message hides "within about 4 seconds" and the fields clear straight away; the page script hides it and clears the fields together after 2 seconds. | Corrected `specs/ui-products.md` from the page source (`setTimeout(…, 2000)`). | logic |
+
+### Batch 5A: Authentication (TC01–TC05)
+
+The specs were generated before this review (commit `94b142f`; the commit does not record which agent
+wrote them). Reviewed by Claude Code in the qa-reviewer role; no healing was needed.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC01–TC05 | generator (source not recorded) | Wrapped each test in `test.describe('TCNN: …')` with a free-text title instead of the required "TCNN Title" format. | Renamed to a single `test('TC01 Register User')` etc. | structure |
+| TC01 | generator (source not recorded) | Asserted only the headings; skipped most plan results: logo and highlighted Home link, the URL after every step, the Address Information section, pre-filled name, pre-filled and disabled email, both checkboxes checked, the created/deleted message texts, and the Logout / Delete Account / Signup / Login header changes. | Added every listed assertion; added `accountCreatedMessage` and `accountDeletedMessage` to `AccountStatusPage`. | assertion |
+| TC02 | generator (source not recorded) | No URL checks (`/login`, `/`, `/delete_account`) and stopped before the plan's final "Continue" step, so the logged-out end state was never verified. | Added the URL checks and the Continue step with logged-out assertions. | assertion |
+| TC03 | generator (source not recorded) | Did not check that the URL stays `/login` or that "Signup / Login" is still shown, and only checked the error's visibility, not its text. | Added the URL and header checks; the error is asserted with `toHaveText`. | assertion |
+| TC04 | generator (source not recorded) | Did not check that "Logout" and "Delete Account" disappear and "Signup / Login" returns after logout; read the URL through `loginSignupPage.page` instead of the `page` fixture. | Added the header assertions; uses `page`. | assertion |
+| TC05 | generator (source not recorded) | Did not check the plan's key result that the account form is **not** shown and both forms remain; the error was only checked for visibility. | Asserts the account form is hidden, both form headings are visible, and the exact error text. | assertion |

@@ -16,11 +16,11 @@ mandatory review.
 
 | ID | Title | Owner agent | Status |
 | --- | --- | --- | --- |
-| TC01 | Register User | `playwright-test-generator` | Passing (awaiting review) |
-| TC02 | Login User with correct email and password | `playwright-test-generator` | Passing (awaiting review) |
-| TC03 | Login User with incorrect email and password | `playwright-test-generator` | Passing (awaiting review) |
-| TC04 | Logout User | `playwright-test-generator` | Passing (awaiting review) |
-| TC05 | Register User with existing email | `playwright-test-generator` | Passing (awaiting review) |
+| TC01 | Register User | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC02 | Login User with correct email and password | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC03 | Login User with incorrect email and password | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC04 | Logout User | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
+| TC05 | Register User with existing email | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |
 | TC06 | Contact Us Form | `playwright-test-generator` | Not started |
 | TC07 | Verify Test Cases Page | `playwright-test-generator` | Not started |
 | TC08 | Verify All Products and product detail page | `playwright-test-generator` | Passing on Chromium, Firefox, WebKit |

@@ -1,23 +1,24 @@
 import { expect, test } from '@fixtures';
 
-test.describe('TC04: Logout User', () => {
-  test('logs out and returns to the login page', async ({
-    testUser,
-    homePage,
-    loginSignupPage,
-  }) => {
-    await homePage.open();
-    await expect(homePage.isLoaded()).toBeVisible();
+test('TC04 Logout User', async ({ page, testUser, homePage, loginSignupPage }) => {
+  const { header } = homePage;
 
-    await homePage.header.goToSignupLogin();
-    await expect(loginSignupPage.loginHeading).toBeVisible();
+  await homePage.open();
+  await expect(homePage.isLoaded()).toBeVisible();
 
-    await loginSignupPage.login(testUser.email, testUser.password);
-    await expect(homePage.header.loggedInAs(testUser.name)).toBeVisible();
+  await header.goToSignupLogin();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(loginSignupPage.loginHeading).toBeVisible();
 
-    await homePage.header.logout();
-    await expect(loginSignupPage.page).toHaveURL(/\/login$/);
-    await expect(loginSignupPage.loginHeading).toBeVisible();
-    await expect(homePage.header.loggedInUser).toBeHidden();
-  });
+  await loginSignupPage.login(testUser.email, testUser.password);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(header.loggedInAs(testUser.name)).toBeVisible();
+
+  await header.logout();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(loginSignupPage.loginHeading).toBeVisible();
+  await expect(header.signupLoginLink).toBeVisible();
+  await expect(header.loggedInUser).toBeHidden();
+  await expect(header.logoutLink).toBeHidden();
+  await expect(header.deleteAccountLink).toBeHidden();
 });
