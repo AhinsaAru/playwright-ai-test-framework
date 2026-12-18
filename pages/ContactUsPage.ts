@@ -4,7 +4,9 @@ import { BasePage } from './BasePage';
 
 /** /contact_us: "Get In Touch" form. Submitting opens a native confirm dialog. */
 export class ContactUsPage extends BasePage {
+  readonly contactUsHeading: Locator;
   readonly getInTouchHeading: Locator;
+  readonly feedbackHeading: Locator;
   readonly nameInput: Locator;
   readonly emailInput: Locator;
   readonly subjectInput: Locator;
@@ -16,7 +18,9 @@ export class ContactUsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.contactUsHeading = page.getByRole('heading', { name: 'Contact Us', exact: true });
     this.getInTouchHeading = page.getByRole('heading', { name: 'Get In Touch' });
+    this.feedbackHeading = page.getByRole('heading', { name: 'Feedback For Us' });
     this.nameInput = page.getByTestId('name');
     this.emailInput = page.getByTestId('email');
     this.subjectInput = page.getByTestId('subject');
@@ -47,10 +51,20 @@ export class ContactUsPage extends BasePage {
     if (filePath) await this.uploadFileInput.setInputFiles(filePath);
   }
 
-  /** Clicks Submit and accepts the "Press OK to proceed!" confirm dialog. */
-  async submit(): Promise<void> {
-    this.page.once('dialog', (dialog) => void dialog.accept());
-    await this.submitButton.click();
+  /**
+   * Clicks Submit and accepts the native confirm dialog ("Press OK to proceed!"), returning its
+   * type and message for the test to assert. The confirm() handler is an inline script at the end
+   * of <body>; before it runs the form submits natively and no dialog opens, so wait for it.
+   */
+  async submit(): Promise<{ type: string; message: string }> {
+    await this.waitForScripts();
+    const dialogPromise = this.page.waitForEvent('dialog');
+    const click = this.submitButton.click();
+    const dialog = await dialogPromise;
+    const seen = { type: dialog.type(), message: dialog.message() };
+    await dialog.accept();
+    await click;
+    return seen;
   }
 
   async goHome(): Promise<void> {

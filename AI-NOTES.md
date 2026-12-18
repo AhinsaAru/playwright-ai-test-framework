@@ -88,3 +88,23 @@ passed. On WebKit, TC16 and TC23 failed because the login page came back as Clou
 heading: "Web server is returning an unknown error"); both passed when re-run unchanged. Earlier 3-worker runs also
 hit 520 pages, "queue full" pages and missing "Added!" modals (HTTP 503). This is left for Phase 7; no retries or
 waits were added.
+
+### Batch 5E: Misc (TC06, TC07, TC10, TC25, TC26)
+
+Drafted with the `playwright-test` MCP generator tools (`generator_setup_page`, `generator_write_test`), driven by
+Claude Code, from one recorded session on the live site. Reviewed and healed by Claude Code.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC06, TC07, TC10, TC25, TC26 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (no ad blocking), raw CSS/`data-qa` locators in the test body, absolute `https://automationexercise.com/` URLs instead of `baseURL`, `test.describe('Misc')` wrapper. | Rewrote on `@fixtures` and the page objects (`homePage`, `contactUsPage`, `testCasesPage`, `footer`). | structure |
+| TC06 | generator (playwright-test MCP) | Hard-coded name and email, and the upload path as an absolute Windows path on this machine (`f:\Projects\…\sample-upload.txt`), which breaks on CI and other machines. | `buildContactMessage()` for the data; `SAMPLE_UPLOAD_FILE` in `utils/data/files.ts` resolves the new `utils/data/files/sample-upload.txt` relative to the repo. | logic |
+| TC06 | generator (playwright-test MCP) | Accepted the dialog with `page.once('dialog', …)` without asserting it was a confirm with "Press OK to proceed!"; skipped the URL, the three headings, the filled values and the attached file; clicked "Home" (by `.btn-success`) without checking it reached the home page. | `ContactUsPage.submit()` returns the dialog's type and message, which the test asserts; every result in the plan is asserted, including `/` and "Features Items" after "Home". | missing assertion |
+| TC07 | generator (playwright-test MCP) | Asserted only that "Test Case 1: Register User" is visible; no URL, page title, "Test Cases" heading or count of cases. | Asserts `/test_cases`, the exact title, the heading and 26 "Test Case N:" entries. | missing assertion |
+| TC10 | generator (playwright-test MCP) | Filled the footer email without scrolling to it, used a fixed email, skipped the footer heading/input/button checks and the "URL stays on `/`" check. | Scrolls to the footer and checks it is in the viewport, uses `uniqueEmail('sub')`, asserts the message straight after the click and the unchanged URL. | missing assertion |
+| TC25, TC26 | generator (playwright-test MCP) | Checked the hero heading with `.first()` + `toBeVisible()`. All 3 carousel slides share that heading, so `.first()` can pick a hidden slide, and "visible" passes even when the heading is scrolled out of view. No scroll-position checks; TC25 never checked the arrow was hidden at the top and shown after scrolling; TC26 never checked it hid again. | `HomePage.activeCarouselTitle` (heading in `.item.active`) with `toBeInViewport()`; `expect.poll` on `window.scrollY` (> 0 after scrolling down, 0 after scrolling up, no sleep); arrow hidden/visible checks. TC26 scrolls up with the mouse wheel (`BasePage.scrollToTop`), not the arrow. | missing assertion |
+| TC06 | reviewer (Claude Code) | Existing page object: `ContactUsPage.submit()` clicked Submit before the inline script with `confirm()` could have run; a native submit before that script runs (the race fixed for TC21 in batch 5B) could skip the dialog; not seen in these runs. | `submit()` now waits for `waitForScripts()` first. | flaky |
+| TC07 | healer (Claude Code) | Claude's own rewrite asserted `toHaveText(/^Test Case 1:/)`. A regex is matched against the raw text, which starts with whitespace on this page, so it failed. | Exact string `'Test Case 1: Register User'` (string matching normalises whitespace). | locator |
+
+**Site-caused failures (not AI mistakes):** in the first run on all 3 browsers, WebKit TC06 failed because the home page
+returned "This website is under heavy load (queue full)" after clicking "Home"; it passed when re-run unchanged, and a
+full second run passed 15/15.
