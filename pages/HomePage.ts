@@ -31,9 +31,9 @@ export class HomePage extends BasePage {
     await this.goto('/');
   }
 
-  /** Page-loaded check: the header logo. */
+  /** Page-loaded check: the "Features Items" heading, which only the home page shows. */
   isLoaded(): Locator {
-    return this.header.logo;
+    return this.featuresItemsHeading;
   }
 
   featureProduct(name: string): Locator {
