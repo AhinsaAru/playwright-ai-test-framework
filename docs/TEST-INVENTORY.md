@@ -16,11 +16,11 @@ mandatory review.
 
 | ID | Title | Owner agent | Status |
 | --- | --- | --- | --- |
-| TC01 | Register User | `playwright-test-generator` | Not started |
-| TC02 | Login User with correct email and password | `playwright-test-generator` | Not started |
-| TC03 | Login User with incorrect email and password | `playwright-test-generator` | Not started |
-| TC04 | Logout User | `playwright-test-generator` | Not started |
-| TC05 | Register User with existing email | `playwright-test-generator` | Not started |
+| TC01 | Register User | `playwright-test-generator` | Passing (awaiting review) |
+| TC02 | Login User with correct email and password | `playwright-test-generator` | Passing (awaiting review) |
+| TC03 | Login User with incorrect email and password | `playwright-test-generator` | Passing (awaiting review) |
+| TC04 | Logout User | `playwright-test-generator` | Passing (awaiting review) |
+| TC05 | Register User with existing email | `playwright-test-generator` | Passing (awaiting review) |
 | TC06 | Contact Us Form | `playwright-test-generator` | Not started |
 | TC07 | Verify Test Cases Page | `playwright-test-generator` | Not started |
 | TC08 | Verify All Products and product detail page | `playwright-test-generator` | Not started |
@@ -45,19 +45,23 @@ mandatory review.
 
 ## API scenarios
 
+API tests run in the browser-less `api` project, so the Chromium, Firefox and
+WebKit requirement does not apply to them. "Passing" means the spec passes
+locally; it becomes **Done** after `qa-reviewer` review.
+
 | ID | Title | Owner agent | Status |
 | --- | --- | --- | --- |
-| API01 | Get All Products List | `api-test-engineer` | Not started |
-| API02 | POST To All Products List | `api-test-engineer` | Not started |
-| API03 | Get All Brands List | `api-test-engineer` | Not started |
-| API04 | PUT To All Brands List | `api-test-engineer` | Not started |
-| API05 | POST To Search Product | `api-test-engineer` | Not started |
-| API06 | POST To Search Product without search_product parameter | `api-test-engineer` | Not started |
-| API07 | POST To Verify Login with valid details | `api-test-engineer` | Not started |
-| API08 | POST To Verify Login without email parameter | `api-test-engineer` | Not started |
-| API09 | DELETE To Verify Login | `api-test-engineer` | Not started |
-| API10 | POST To Verify Login with invalid details | `api-test-engineer` | Not started |
-| API11 | POST To Create/Register User Account | `api-test-engineer` | Not started |
-| API12 | DELETE METHOD To Delete User Account | `api-test-engineer` | Not started |
-| API13 | PUT METHOD To Update User Account | `api-test-engineer` | Not started |
-| API14 | GET user account detail by email | `api-test-engineer` | Not started |
+| API01 | Get All Products List | `api-test-engineer` | Passing (awaiting review) |
+| API02 | POST To All Products List | `api-test-engineer` | Passing (awaiting review) |
+| API03 | Get All Brands List | `api-test-engineer` | Passing (awaiting review) |
+| API04 | PUT To All Brands List | `api-test-engineer` | Passing (awaiting review) |
+| API05 | POST To Search Product | `api-test-engineer` | Passing (awaiting review) |
+| API06 | POST To Search Product without search_product parameter | `api-test-engineer` | Passing (awaiting review) |
+| API07 | POST To Verify Login with valid details | `api-test-engineer` | Passing (awaiting review) |
+| API08 | POST To Verify Login without email parameter | `api-test-engineer` | Passing (awaiting review) |
+| API09 | DELETE To Verify Login | `api-test-engineer` | Passing (awaiting review) |
+| API10 | POST To Verify Login with invalid details | `api-test-engineer` | Passing (awaiting review) |
+| API11 | POST To Create/Register User Account | `api-test-engineer` | Passing (awaiting review) |
+| API12 | DELETE METHOD To Delete User Account | `api-test-engineer` | Passing (awaiting review) |
+| API13 | PUT METHOD To Update User Account | `api-test-engineer` | Passing (awaiting review) |
+| API14 | GET user account detail by email | `api-test-engineer` | Passing (awaiting review) |
