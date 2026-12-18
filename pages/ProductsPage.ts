@@ -62,12 +62,30 @@ export class ProductsPage extends BasePage {
   }
 
   async addProductToCart(name: string): Promise<void> {
+    await this.waitForScripts();
     await this.productCard(name).locator('.productinfo').getByText('Add to cart').click();
   }
 
   /** Adds the product at `index` (0-based) in the current listing. */
   async addProductToCartByIndex(index: number): Promise<void> {
+    await this.waitForScripts();
     await this.productCards.nth(index).locator('.productinfo').getByText('Add to cart').click();
+  }
+
+  /** Overlay that slides over a card on hover (hidden with display: none otherwise). */
+  productOverlay(index: number): Locator {
+    return this.productCards.nth(index).locator('.product-overlay');
+  }
+
+  async hoverProduct(index: number): Promise<void> {
+    await this.productCards.nth(index).hover();
+  }
+
+  /** Clicks "Add to cart" inside the hover overlay; hovers first so the overlay is shown. */
+  async addProductToCartFromOverlay(index: number): Promise<void> {
+    await this.waitForScripts();
+    await this.hoverProduct(index);
+    await this.productOverlay(index).getByText('Add to cart').click();
   }
 
   async viewProduct(name: string): Promise<void> {

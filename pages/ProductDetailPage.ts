@@ -61,6 +61,7 @@ export class ProductDetailPage extends BasePage {
 
   async addToCart(quantity?: number): Promise<void> {
     if (quantity !== undefined) await this.setQuantity(quantity);
+    await this.waitForScripts();
     await this.addToCartButton.click();
   }
 

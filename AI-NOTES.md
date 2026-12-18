@@ -41,3 +41,24 @@ wrote them). Reviewed by Claude Code in the qa-reviewer role; no healing was nee
 | TC03 | generator (source not recorded) | Did not check that the URL stays `/login` or that "Signup / Login" is still shown, and only checked the error's visibility, not its text. | Added the URL and header checks; the error is asserted with `toHaveText`. | assertion |
 | TC04 | generator (source not recorded) | Did not check that "Logout" and "Delete Account" disappear and "Signup / Login" returns after logout; read the URL through `loginSignupPage.page` instead of the `page` fixture. | Added the header assertions; uses `page`. | assertion |
 | TC05 | generator (source not recorded) | Did not check the plan's key result that the account form is **not** shown and both forms remain; the error was only checked for visibility. | Asserts the account form is hidden, both form headings are visible, and the exact error text. | assertion |
+
+### Batch 5C: Cart (TC11, TC12, TC13, TC17, TC20, TC22)
+
+Drafted with the Playwright generator tools of the `playwright-test` MCP server (`generator_setup_page`,
+`generator_read_log`, `generator_write_test`), driven by Claude Code; reviewed and healed by Claude Code.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC11, TC12, TC13, TC17, TC20, TC22 | generator (playwright-test MCP) | Imported `test` from `@playwright/test` instead of `@fixtures` (so no ad blocking), used raw CSS locators (`#product-1 .cart_price`, `#cartModal .close-modal`, …) in the test body, no page objects, and wrapped each test in `test.describe('Cart')`. | Rewrote on `@fixtures` with `HomePage`, `ProductsPage`, `ProductDetailPage`, `CartPage`, `CartModal` and `Footer`; single "TCNN Title" test. | structure |
+| TC11 | generator (playwright-test MCP) | Hard-coded the subscription email (`gen-sub-tc11@example.com`), which collides between parallel runs; skipped the URL, breadcrumb, footer-in-view, input/button and "URL unchanged" checks. | `uniqueEmail('sub')`; added every listed assertion. | logic |
+| TC12 | generator (playwright-test MCP) | Asserted rows by hard-coded DOM ids (`#product-1`, `#product-2`); skipped the overlay contents after hover, the modal closing, the `/products` and `/view_cart` URLs, and the exact row count. | Rows matched by product name via `CartPage.row()`; added overlay, modal, URL and `toHaveCount(2)` checks. | assertion |
+| TC13 | generator (playwright-test MCP) | Opened `/product_details/1` directly instead of clicking "View Product" from the home page, skipping plan steps 1–3 and all detail-page checks; hard-coded the total "Rs. 2000". | Starts at `/` and uses `viewFeatureProductByIndex(0)`; checks every detail field and the initial quantity; total computed as price × 4. | hallucinated step |
+| TC17 | generator (playwright-test MCP) | Started at `/view_cart` and removed rows that a previous recording had put in the cart; in a fresh context the cart is empty and the test cannot pass. | Adds Blue Top and Men Tshirt itself (modal + Continue Shopping each), then removes them. | logic |
+| TC20 | generator (playwright-test MCP) | Left out the login and the post-login cart check, which are the point of the case; only counted rows once. | Logs in with the `testUser` fixture and asserts names, prices and quantities before and after login. | assertion |
+| TC22 | generator (playwright-test MCP) | Hard-coded "Stylish Dress" as the added product although the carousel rotates; skipped scrolling, the heading, the row count and the quantity. | `HomePage.addFirstActiveRecommendedProductToCart()` pins the product by id and returns its name; added the missing checks. | flaky |
+| TC17 | healer (Claude Code) | Existing `CartPage.removeProduct()` clicked "×" before `cart.js` attached its handler (end of `<body>`), so on Chromium nothing happened and the row stayed. The same race applied to add-to-cart and subscribe. | `waitForScripts()` before add-to-cart (`HomePage`, `ProductsPage`, `ProductDetailPage`), remove (`CartPage`) and subscribe (`Footer`); TC12/TC17/TC22 then passed 27/27 repeated runs. | flaky |
+
+**Site-caused failures (not AI mistakes):** later runs failed intermittently because the live site returned
+HTTP 503 (`add_to_cart/2`, `delete_cart/2`, `view_cart` — confirmed in traces), Cloudflare 520 pages, or
+"This website is under heavy load (queue full)" pages, mostly under parallel load. The tests were not changed
+to hide these; they belong to the Phase 7 stability work.
