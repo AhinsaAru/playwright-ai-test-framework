@@ -327,6 +327,7 @@ reporter's run summary on each job; "flaky" means the test failed and then passe
 | 23 (attempt 2) | push, `f5ca55e` | 27 passed, 1 flaky (TC16) | 23 passed, 5 flaky (smoke, TC02, TC03, TC15, TC19) | 27 passed, 1 flaky (smoke) | 18 passed | **deployed** |
 | 24 | manual, `f5ca55e` | 28 passed | 26 passed, 2 flaky (TC01, TC13) | 28 passed | 18 passed | skipped (push only) |
 | 27 (attempt 1) | manual, `c2f4129` | 28 passed (1.8 min) | 27 passed, 1 flaky (TC03) (2.4 min) | 27 passed, 1 flaky (smoke) (2.7 min) | 18 passed (8.7 s) | **deployed**: first manual run to publish the report |
+| 31 | manual, `aaa7b12` | 26 passed, 2 flaky (TC15, TC23) | 27 passed, 1 flaky (TC19) | 26 passed, 2 flaky (TC11, TC20) | 18 passed (8.7 s) | **deployed** |
 
 No test failed after its retries in these runs. One first-attempt failure was confirmed as the site from its error
 text: in run 21, TC14 on Firefox hit a "queue full" HTTP 503 on the `deleteAccount` cleanup call. TC14 on WebKit
@@ -334,6 +335,19 @@ in run 21 and TC20 on Firefox in run 23 (attempt 1) timed out waiting for the "A
 `add_to_cart` failures traced in Phase 7 but was not confirmed with a trace. TC01 on Chromium in run 21 did not
 get the "Account Deleted!" page; the cause was not confirmed. The causes of the other flaky entries
 were not inspected: traces and artifacts need a signed-in GitHub account.
+
+Run 30 (push, `aaa7b12`, the merge of a documentation-only change) is left out of the table because it never
+finished cleanly. In attempt 1 the site refused two runners: webkit failed all 28 tests on every retry (13.4 min
+instead of about 3) and api failed all 18 because every request got an HTTP 200 HTML page instead of JSON. Chromium
+and firefox passed in the same run, the 18 API tests passed locally on the same commit (11.6 s), and the deploy
+published the report with those failures. Re-running the failed jobs gave webkit a runner that was not blocked
+(25 passed, 3 flaky), but api got the HTML page again in attempts 2 and 3. Attempt 4 was cancelled when manual run 31
+started on `main` (the workflow allows one run per branch at a time), and run 31 passed and deployed.
+
+The re-runs also exposed a workflow bug. Each attempt uploads another Pages artifact named `github-pages` to the same
+run, and `deploy-pages` then failed with
+`Multiple artifacts named "github-pages" were unexpectedly found for this workflow run. Artifact count is 4.` The Pages artifact is now named `github-pages-<run attempt>` in both
+`upload-pages-artifact` (`name`) and `deploy-pages` (`artifact_name`), so a re-run deploys its own copy.
 
 ### Phase 9: Jenkins
 
