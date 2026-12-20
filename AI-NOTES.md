@@ -220,3 +220,29 @@ parallel load answers with "This website is under heavy load (queue full)", Clou
 on `add_to_cart`, `/logout` and `createAccount`, or no response within the timeouts. They cannot be fixed in the
 tests without retries, longer waits or weaker assertions, which the roadmap rules out. The UI flows with the most page
 loads (TC12-TC16, TC20, TC23, TC24) are hit most. The API project was green in every run.
+
+### Phase 8: GitHub Actions
+
+`.github/workflows/playwright.yml` runs one job per project (chromium, firefox, webkit, api), merges the blob reports
+into one HTML report and, on pushes to `main` only, deploys it to GitHub Pages. In CI the config uses the `blob`,
+`junit` and `github` reporters; `github` was added after the first two runs because without it the failing tests could
+not be seen without downloading artifacts. Actions were moved to their Node 24 majors after run 1 warned that the v4
+releases target the deprecated Node 20 runtime.
+
+First runs on branch `ci/github-actions` (retries 2 and workers 2 in CI, from `playwright.config.ts`):
+
+| Run | Commit | chromium | firefox | webkit | api |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `38ddb04` | failed (7.0 min) | passed | passed | passed |
+| 2 | `1b87d7c` | failed (7.0 min) | passed | passed | passed |
+| 3 | `2ac510c` | passed, 5 flaky | passed, 3 flaky | passed, 2 flaky | **failed: 18/18, HTTP 403** |
+
+- Runs 1 and 2: the failing Chromium tests are not known. Those runs had no `github` reporter, and job logs and
+  artifacts need a signed-in GitHub account; the reports are in the run's `playwright-report` artifact.
+- Run 3, browser jobs: every first-attempt failure was the site ("queue full" HTTP 503 on pages and on the
+  `createAccount`/`deleteAccount` API calls made by fixtures, `/logout` not completing, pages not loading). All
+  passed on retry.
+- Run 3, api job: every request got **HTTP 403 with an empty body**, on all retries, while the same tests passed in
+  runs 1 and 2 and locally. This is most likely the site's Cloudflare front end refusing non-browser requests from
+  GitHub-hosted runner IPs at that time. It is a limitation of running against the public site from CI. It is not
+  worked around: sending a browser User-Agent to get past the site's bot protection would be evasion, not a fix.
