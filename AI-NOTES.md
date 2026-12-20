@@ -318,6 +318,23 @@ After GitHub Pages was enabled, the re-run of `main` run 23 (push) deployed the 
 (run 24) passed but skipped the deploy, because the deploy job only accepted `push` events; it now also runs for
 `workflow_dispatch` on `main`.
 
+Runs on `main` after the CI load changes (`--workers=1` per job, 2 retries). Counts come from the `github`
+reporter's run summary on each job; "flaky" means the test failed and then passed on a retry.
+
+| Run | Event, commit | chromium | firefox | webkit | api | Pages deploy |
+| --- | --- | --- | --- | --- | --- | --- |
+| 21 (attempt 1) | push, `3671c82` | 27 passed, 1 flaky (TC01) | 27 passed, 1 flaky (TC14) | 27 passed, 1 flaky (TC14) | 18 passed | failed: Pages not enabled (HTTP 404) |
+| 23 (attempt 2) | push, `f5ca55e` | 27 passed, 1 flaky (TC16) | 23 passed, 5 flaky (smoke, TC02, TC03, TC15, TC19) | 27 passed, 1 flaky (smoke) | 18 passed | **deployed** |
+| 24 | manual, `f5ca55e` | 28 passed | 26 passed, 2 flaky (TC01, TC13) | 28 passed | 18 passed | skipped (push only) |
+| 27 (attempt 1) | manual, `c2f4129` | 28 passed (1.8 min) | 27 passed, 1 flaky (TC03) (2.4 min) | 27 passed, 1 flaky (smoke) (2.7 min) | 18 passed (8.7 s) | **deployed**: first manual run to publish the report |
+
+No test failed after its retries in these runs. One first-attempt failure was confirmed as the site from its error
+text: in run 21, TC14 on Firefox hit a "queue full" HTTP 503 on the `deleteAccount` cleanup call. TC14 on WebKit
+in run 21 and TC20 on Firefox in run 23 (attempt 1) timed out waiting for the "Added!" cart modal, which matches the
+`add_to_cart` failures traced in Phase 7 but was not confirmed with a trace. TC01 on Chromium in run 21 did not
+get the "Account Deleted!" page; the cause was not confirmed. The causes of the other flaky entries
+were not inspected: traces and artifacts need a signed-in GitHub account.
+
 ### Phase 9: Jenkins
 
 The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,
