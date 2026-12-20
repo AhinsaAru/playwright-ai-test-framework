@@ -108,8 +108,9 @@ jobs:
 
   deploy-report:
     name: deploy report to GitHub Pages
-    # Only for pushes to main; runs even when tests failed, so the report shows the failures.
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.merge-reports.result == 'success' }}
+    # Only for pushes to main and manual runs on main (not pull requests); runs even when tests
+    # failed, so the report shows the failures.
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.merge-reports.result == 'success' }}
     needs: [merge-reports]
     runs-on: ubuntu-latest
     permissions:

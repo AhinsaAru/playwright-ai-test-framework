@@ -7,9 +7,8 @@ TypeScript with AI agents (planner, generator, healer) and a human-style review 
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 
-**Live report:** <https://ahinsaaru.github.io/playwright-ai-test-framework/>. The HTML report of the latest `main` run is
-deployed to GitHub Pages by the workflow. The link works once Pages is enabled for the repository (Settings → Pages →
-Source: GitHub Actions) and a `main` run has deployed.
+**Live report:** <https://ahinsaaru.github.io/playwright-ai-test-framework/>, the HTML report of the latest `main`
+run, deployed to GitHub Pages by the workflow after every push to `main` and every manual run on `main`.
 
 ## What's covered
 
@@ -95,7 +94,7 @@ flowchart LR
     M --> WK[webkit]
     M --> AP[api]
     CH & FF & WK & AP --> R[merge-reports<br/>one HTML report]
-    R -->|push to main| D[deploy to GitHub Pages]
+    R -->|main: push or manual run| D[deploy to GitHub Pages]
     J[Jenkins: nightly + SCM poll] --> JS[Checkout → Install → Lint → Test<br/>in the Playwright Docker image]
     JS --> JR[JUnit trend + HTML report]
 ```
@@ -198,7 +197,8 @@ On CI a trace is kept on the first retry, and screenshots and videos are kept fo
 `main` and on demand:
 
 - One job per project (chromium, firefox, webkit, api), each with one worker to put less load on the site.
-- Blob reports from all jobs are merged into one HTML report. Pushes to `main` deploy it to GitHub Pages.
+- Blob reports from all jobs are merged into one HTML report. Pushes to `main` and manual runs
+  on `main` deploy it to GitHub Pages.
 - JUnit XML and, on failure, `test-results/` (traces, screenshots, videos) are uploaded as artifacts.
 - The `github` reporter shows failures as annotations on the run.
 
