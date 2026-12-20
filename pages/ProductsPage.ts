@@ -53,6 +53,9 @@ export class ProductsPage extends BasePage {
   }
 
   async search(term: string): Promise<void> {
+    // The search button is type="button"; its only click handler is an inline script at the end
+    // of <body>. Clicked before that script runs, it does nothing.
+    await this.waitForScripts();
     await this.searchInput.fill(term);
     await this.searchButton.click();
   }

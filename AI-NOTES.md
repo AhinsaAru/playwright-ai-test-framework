@@ -151,3 +151,107 @@ Observed on 2026-12-18 (direct calls, then the `api` project run):
 | API14 | /api/getUserDetailByEmail | GET | 200, user detail | 200 | 200 (404 after the account is deleted) |
 
 `getUserDetailByEmail` does not return the mobile number, although `createAccount`/`updateAccount` accept it.
+
+### Phase 7: Cross-browser stability
+
+Runs on the live site (local, 4-core Windows machine, no retries):
+
+1. Full suite, default workers (2): 102 tests, **92 passed, 10 failed, 10.5 min**.
+2. Full suite `--repeat-each=3 --workers=4`: 306 tests, **259 passed, 47 failed, 35.2 min**.
+
+Every failure was classified from its error, page snapshot and trace (`--trace=retain-on-failure` was added on the
+command line for runs after the first; the config was not changed). Four failures were real test problems, fixed
+below; all others were the site itself.
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC09 (and TC20) | page object (`ProductsPage`, pre-existing) | `search()` clicked the search button straight away. The button is `type="button"` and its only handler is an inline script at the end of `<body>`, so a click before that script ran did nothing (run 1, Chromium: URL stayed `/products`). | `search()` calls `waitForScripts()` first, like the other page-object actions that depend on the site's scripts. | flaky |
+| TC10 (and TC11, TC22, TC25) | page object (`BasePage`, pre-existing) | `scrollToBottom()` scrolled to the footer as soon as the page was usable. Product images have no fixed size, so the home page grows from about 4,200 to 8,300 px after DOMContentLoaded, pushing the footer back out of view (WebKit: "viewport ratio 0"). | `BasePage.scrollToBottom()`/`scrollToTop()` wait for the `load` event (`waitForStableLayout()`). Measured on all 3 browsers: the layout no longer changes after `load`. | flaky |
+| TC26 | healer (Claude Code) | Claude's own `scrollToTop()` (batch 5E) measured the page height before the images finished loading and scrolled the wheel by that amount, which was too short (WebKit: stopped at y=1154). | Same `load` wait before measuring. | flaky |
+| TC20 | healer (Claude Code, batch 5C rewrite) | Ran a ~9-page-load flow with 3 add-to-cart calls under the default 60s timeout; passing runs took 59-68s, and 2 WebKit runs timed out while the cart was already correct. | `test.slow()`, as the other long flows (TC01, TC14-16, TC23, TC24) already use. | flaky |
+
+After the fixes, TC09, TC10, TC11, TC20, TC22, TC25 and TC26 were run `--repeat-each=3 --workers=4` on all 3 browsers:
+61 of 63 passed. TC20 Chromium hit a "queue full" page. TC25 WebKit failed once: the arrow click registered (after
+Playwright waited ~2s for the arrow to stop moving) but the page did not scroll. It was **not reproduced** in 15 further
+WebKit runs (3 workers) and is left open, unexplained, rather than patched on a guess.
+
+**Per-test results of runs 1 and 2 combined** (passed/attempts; 4 attempts per test per browser, 4 per API test):
+
+| Test ID | chromium | firefox | webkit | api | Flaky? | Root cause of failures |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC01 | 4/4 | 3/4 | 4/4 | - | site | `page.goto` timeout (30s) |
+| TC02 | 4/4 | 3/4 | 4/4 | - | site | "queue full" page |
+| TC03 | 4/4 | 3/4 | 4/4 | - | site | "queue full" page |
+| TC04 | 2/4 | 4/4 | 4/4 | - | site | "queue full" page; `/logout` returned HTTP 500 |
+| TC05 | 3/4 | 4/4 | 4/4 | - | site | Cloudflare 520 page |
+| TC06 | 4/4 | 2/4 | 4/4 | - | site | "queue full" page |
+| TC07 | 4/4 | 4/4 | 4/4 | - | no | - |
+| TC08 | 4/4 | 4/4 | 4/4 | - | no | - |
+| TC09 | 2/4 | 4/4 | 4/4 | - | **test (fixed)** | search clicked before its script (fixed); "queue full" page |
+| TC10 | 3/4 | 4/4 | 3/4 | - | **test (fixed)** | layout shift after scroll (fixed); "queue full" page |
+| TC11 | 4/4 | 4/4 | 4/4 | - | no | - |
+| TC12 | 3/4 | 2/4 | 1/4 | - | site | `add_to_cart` HTTP 520 or no response in 10s; "queue full"; `page.goto` timeout |
+| TC13 | 3/4 | 3/4 | 2/4 | - | site | `add_to_cart` HTTP 503; Cloudflare 520 pages; `page.goto` timeout |
+| TC14 | 2/4 | 2/4 | 3/4 | - | site | `add_to_cart` HTTP 503 or no response; "queue full" page |
+| TC15 | 2/4 | 2/4 | 2/4 | - | site | `add_to_cart` HTTP 503; Cloudflare 520; "queue full" page |
+| TC16 | 2/4 | 3/4 | 4/4 | - | site | `createAccount` API HTTP 520 (fixture setup); "queue full" page |
+| TC17 | 4/4 | 4/4 | 3/4 | - | site | page never reached DOMContentLoaded in 30s |
+| TC18 | 4/4 | 4/4 | 4/4 | - | no | - |
+| TC19 | 4/4 | 4/4 | 4/4 | - | no | - |
+| TC20 | 3/4 | 2/4 | 1/4 | - | **test (fixed)** | 60s budget too small (fixed); "queue full" / 520 pages |
+| TC21 | 4/4 | 3/4 | 3/4 | - | site | "queue full" page |
+| TC22 | 3/4 | 4/4 | 4/4 | - | site | `add_to_cart` no response in 10s |
+| TC23 | 4/4 | 3/4 | 3/4 | - | site | `add_to_cart` HTTP 503; "queue full" page |
+| TC24 | 4/4 | 3/4 | 2/4 | - | site | "queue full" page |
+| TC25 | 4/4 | 4/4 | 4/4 | - | no (1 open WebKit failure in the verification run) | see above |
+| TC26 | 4/4 | 3/4 | 3/4 | - | **test (fixed)** | wheel scroll too short (fixed); "queue full" page |
+| Smoke: home logo | 3/4 | 3/4 | 3/4 | - | site | `page.goto` timeout; "queue full" page |
+| Smoke: API user login/logout | 4/4 | 3/4 | 4/4 | - | site | "queue full" page |
+| API01–API14 | - | - | - | 72/72 | no | - |
+
+**Full suite after the fixes** (default workers, 2026-12-20): 102 tests, **100 passed, 2 failed, 10.7 min**. Both
+failures were the site: TC16 Firefox (`add_to_cart/2` got no response in 10s) and TC24 Firefox ("queue full" page).
+
+**Suite size and run time:** 102 tests = 26 UI cases × 3 browsers (78) + 18 API tests (14 scenarios) + 6 smoke
+tests. A full local run with the default 2 workers took 10.5-10.7 min.
+
+**Not met: "full suite green 3 runs in a row".** The remaining failures come from the live site, which under
+parallel load answers with "This website is under heavy load (queue full)", Cloudflare 520 pages, HTTP 500/503/520
+on `add_to_cart`, `/logout` and `createAccount`, or no response within the timeouts. They cannot be fixed in the
+tests without retries, longer waits or weaker assertions, which the roadmap rules out. The UI flows with the most page
+loads (TC12-TC16, TC20, TC23, TC24) are hit most. The API project was green in every run.
+
+### Phase 8: GitHub Actions
+
+`.github/workflows/playwright.yml` runs one job per project (chromium, firefox, webkit, api), merges the blob reports
+into one HTML report and, on pushes to `main` only, deploys it to GitHub Pages. In CI the config uses the `blob`,
+`junit` and `github` reporters; `github` was added after the first two runs because without it the failing tests could
+not be seen without downloading artifacts. Actions were moved to their Node 24 majors after run 1 warned that the v4
+releases target the deprecated Node 20 runtime.
+
+First runs on branch `ci/github-actions` (retries 2 and workers 2 in CI, from `playwright.config.ts`):
+
+| Run | Commit | chromium | firefox | webkit | api |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `38ddb04` | failed (7.0 min) | passed | passed | passed |
+| 2 | `1b87d7c` | failed (7.0 min) | passed | passed | passed |
+| 3 | `2ac510c` | passed, 5 flaky | passed, 3 flaky | passed, 2 flaky | **failed: 18/18, HTTP 403** |
+
+- Runs 1 and 2: the failing Chromium tests are not known. Those runs had no `github` reporter, and job logs and
+  artifacts need a signed-in GitHub account; the reports are in the run's `playwright-report` artifact.
+- Run 3, browser jobs: every first-attempt failure was the site ("queue full" HTTP 503 on pages and on the
+  `createAccount`/`deleteAccount` API calls made by fixtures, `/logout` not completing, pages not loading). All
+  passed on retry.
+- Run 3, api job: every request got **HTTP 403 with an empty body**, on all retries, while the same tests passed in
+  runs 1 and 2 and locally. This is most likely the site's Cloudflare front end refusing non-browser requests from
+  GitHub-hosted runner IPs at that time. It is a limitation of running against the public site from CI. It is not
+  worked around: sending a browser User-Agent to get past the site's bot protection would be evasion, not a fix.
+
+Later runs for PR #8 (commit `2aa81f4`, push run `50576169541` and pull_request run `50580911258`): chromium and
+webkit failed **all 28 tests on every retry**, including the seed test that only checks the home page logo, while
+firefox and api passed in the same runs, and run `50576436745` on `ci/jenkins` was fully green. On the failing jobs
+the site refused the runner: the fixtures' API calls got HTTP 403 with an empty body (webkit) or an HTTP 200 HTML page
+with a JavaScript challenge script instead of JSON (chromium), and the browsers never got the real home page. The
+public site's bot protection blocks some GitHub-hosted runner IPs some of the time. These failures say nothing about
+the tests; re-running the failed jobs (a new runner) or running on a self-hosted runner or the local Jenkins avoids
+them. The workflow does not hide them, and the test jobs should not be required checks while this lasts.
