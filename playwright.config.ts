@@ -11,7 +11,10 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
-  reporter: [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'results/junit.xml' }]],
+  // CI: blob reports, merged into one HTML report by the workflow's merge-reports job.
+  reporter: process.env.CI
+    ? [['blob'], ['junit', { outputFile: 'results/junit.xml' }]]
+    : [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'results/junit.xml' }]],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     navigationTimeout: 30_000,
