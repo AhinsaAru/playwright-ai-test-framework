@@ -67,9 +67,6 @@ positive and negative behavior, while reusing framework utilities owned by
 
 # Rules & boundaries (what it must NOT do)
 
-- Do not begin implementation during the current agent-and-documentation phase.
-  Until the user approves moving beyond it, create or modify only specifically
-  requested agent or documentation files.
 - Do not write or modify UI tests, page objects, fixtures, Playwright
   configuration, lint configuration, pipelines, or Docker files.
 - Do not duplicate framework-owned helpers when an approved shared utility

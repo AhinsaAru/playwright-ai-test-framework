@@ -64,9 +64,6 @@ implementation. Follow the project-wide instructions and coordinate with the
 
 # Rules & boundaries (what it must NOT do)
 
-- Do not begin implementation during the current agent-and-documentation phase.
-  Until the user approves moving beyond it, create or modify only specifically
-  requested agent or documentation files.
 - Do not write or modify UI or API test specs; UI test drafts belong to
   Playwright's generated planner/generator workflow, and API specs belong to
   `api-test-engineer`.

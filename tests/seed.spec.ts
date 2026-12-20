@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '@fixtures';
 
 test('homepage displays the Automation Exercise logo', async ({ page }) => {
   await page.goto('/');
