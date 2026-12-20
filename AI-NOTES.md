@@ -349,6 +349,14 @@ run, and `deploy-pages` then failed with
 `Multiple artifacts named "github-pages" were unexpectedly found for this workflow run. Artifact count is 4.` The Pages artifact is now named `github-pages-<run attempt>` in both
 `upload-pages-artifact` (`name`) and `deploy-pages` (`artifact_name`), so a re-run deploys its own copy.
 
+Run 33 (push, `71eb692`, the merge of that fix) was blocked again on one runner: webkit failed all 28 tests in
+12.9 min, with the fixtures' API calls getting an HTTP 200 HTML page instead of JSON and the UI checks not
+finding the page content, while chromium (28 passed), firefox (28 passed) and api (18 passed) passed in the same run. Most of
+the blocked `main` runs on this day came from merging documentation-only changes, and each merge ran the full suite
+against the live site. The `push` and `pull_request` triggers now have `paths-ignore: ['**.md', 'docs/**']`, so a
+change that touches only Markdown files or `docs/` starts no run; any other change, and "Run workflow", still runs
+the whole suite.
+
 ### Phase 9: Jenkins
 
 The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,
