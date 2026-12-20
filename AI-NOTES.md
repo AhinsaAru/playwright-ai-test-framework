@@ -4,6 +4,59 @@ Record every mistake made by the Playwright planner, generator, or healer and
 the corresponding human correction. Do not add entries for mistakes that were
 not observed.
 
+## Summary
+
+The tables below list **50 entries** across the UI batches (5A–5E), the API review (Phase 6) and the stability work
+(Phase 7). Counts are table rows. A row that covers several tests (for example "TC11, TC12, TC13, …") counts once.
+
+| Agent | Entries |
+| --- | --- |
+| generator (playwright-test MCP) | 20 |
+| generator (Claude Code) | 9 |
+| generator (source not recorded) | 6 |
+| api-test-engineer | 6 |
+| healer (Claude Code), including the batch 5C rewrite of TC20 | 5 |
+| page object, pre-existing (`ProductsPage`, `BasePage`) | 2 |
+| planner | 1 |
+| reviewer (Claude Code) | 1 |
+
+| Category | Entries |
+| --- | --- |
+| assertion | 21 |
+| flaky | 9 |
+| logic | 8 |
+| structure (imports, page objects, test title format; not in the original category list) | 7 |
+| hallucinated step | 4 |
+| locator | 1 |
+| wait | 0 |
+
+| Section | Entries |
+| --- | --- |
+| Batch 5A: Authentication | 6 |
+| Batch 5B: Products | 10 |
+| Batch 5C: Cart | 8 |
+| Batch 5D: Checkout | 8 |
+| Batch 5E: Misc | 8 |
+| Phase 6: API | 6 |
+| Phase 7: Stability | 4 |
+
+**Lessons learned**
+
+- **Generated tests check too little.** The most common mistake (21 of 50) was a draft that ran the steps but left
+  out results the plan asked for, or checked them so loosely that a broken page would still pass. Every draft was
+  compared with its plan, step by step.
+- **Recorded sessions leak into the tests.** Drafts generated from a recording reused its email addresses, an account
+  deleted at the end of the recording, cart contents it had added, and direct URLs that skip the steps under test.
+  Unique Faker data, the user fixtures and starting each flow from the UI fixed these.
+- **Wait for the site's scripts before using them.** The site attaches its handlers in scripts at the end of
+  `<body>`. Clicking before they ran caused most of the real flakiness (TC09, TC17, TC21 and others), and one
+  `waitForScripts()` in the page objects fixed it everywhere.
+- **The healer can make things worse.** Its fixes need the same review as generated code: one healer attempt
+  deadlocked the order flow, and two healer entries fixed Claude's own earlier code.
+- **Classify every failure before changing a test.** Most failures in Phases 7–9 came from the live site (queue-full
+  pages, Cloudflare 520, HTTP 5xx, bot protection on CI runners). Reading the trace or page snapshot separated these
+  from the four real test bugs, without adding retries, longer waits or weaker assertions.
+
 ## Log format
 
 `Test ID · Agent (planner/generator/healer) · What the AI did wrong · Fix applied · Category (locator / wait / assertion / logic / flaky / hallucinated step)`
@@ -255,3 +308,23 @@ with a JavaScript challenge script instead of JSON (chromium), and the browsers 
 public site's bot protection blocks some GitHub-hosted runner IPs some of the time. These failures say nothing about
 the tests; re-running the failed jobs (a new runner) or running on a self-hosted runner or the local Jenkins avoids
 them. The workflow does not hide them, and the test jobs should not be required checks while this lasts.
+
+CI load changes after these runs (approved by the repository owner): `push` runs only for `main`, so a branch with a
+pull request is tested once (by the `pull_request` run) instead of twice, and each test job runs with `--workers=1`
+instead of the config's CI default of 2. Jenkins keeps 2 workers. Whether this reduces the site's "queue full" and 520
+responses still has to be shown by later runs; it cannot help when the site blocks a runner outright.
+
+### Phase 9: Jenkins
+
+The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,
+Jenkins 2.580.3); screenshots are in `docs/images/`. Build #2 of the Pipeline-from-SCM job:
+
+| Evidence | Result |
+| --- | --- |
+| Stage view (`jenkins-stage-view.png`) | Checkout 1s, Install 10s, Lint 2s, Test 10 min, post actions (JUnit, HTML Publisher) all green |
+| Playwright report (`jenkins-playwright-report.png`) | 102 tests: 99 passed, 0 failed, 3 flaky, 0 skipped; total time 10.1 min |
+| Flaky tests (`jenkins-flaky-tests.png`) | all WebKit, each passed on a retry: framework smoke (API-created user log in/out), TC01, TC24 |
+| Test result trend (`jenkins-test-trend.png`) | builds #1 and #2 |
+
+The Docker Pipeline plugin shared the Jenkins workspace with the Playwright container as intended (Install, Lint and
+Test ran in it). Unlike the GitHub-hosted runners, the local machine was not blocked by the site's bot protection.

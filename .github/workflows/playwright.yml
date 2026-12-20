@@ -1,8 +1,10 @@
 name: Playwright Tests
 
 on:
+  # Branches with a pull request are tested by the pull_request run; a push run as well would hit
+  # the live site twice for the same code.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,7 +45,9 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.project }}
 
       - name: Run Playwright tests (${{ matrix.project }})
-        run: npx playwright test --project=${{ matrix.project }}
+        # One worker per job (the config's CI default is 2): four jobs run at once against the live
+        # site, which answers parallel load with "queue full" and Cloudflare error pages.
+        run: npx playwright test --project=${{ matrix.project }} --workers=1
 
       - name: Upload blob report
         if: ${{ !cancelled() }}

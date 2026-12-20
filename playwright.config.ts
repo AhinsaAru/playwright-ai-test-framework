@@ -11,9 +11,10 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
-  // CI: blob reports, merged into one HTML report by the workflow's merge-reports job, plus
-  // `github`, which turns each failure into an annotation on the run and the pull request.
-  reporter: process.env.CI
+  // GitHub Actions: blob reports, merged into one HTML report by the workflow's merge-reports job,
+  // plus `github`, which turns each failure into an annotation on the run and the pull request.
+  // Local runs and Jenkins (which sets CI but not GITHUB_ACTIONS): list, HTML and JUnit.
+  reporter: process.env.GITHUB_ACTIONS
     ? [['blob'], ['junit', { outputFile: 'results/junit.xml' }], ['github']]
     : [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'results/junit.xml' }]],
   use: {

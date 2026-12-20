@@ -1,0 +1,25 @@
+# Local Jenkins for the Playwright pipeline. Start from this folder: docker compose up -d --build
+services:
+  jenkins:
+    build: .
+    image: playwright-jenkins:lts-jdk21
+    container_name: jenkins
+    # Root inside the container so the pipeline can use the mounted Docker socket on Docker Desktop.
+    # Acceptable for a local practice setup only; do not expose this Jenkins to a network.
+    user: root
+    ports:
+      - '8080:8080'
+      - '50000:50000'
+    environment:
+      # Jenkins serves archived HTML with a strict Content-Security-Policy that blocks the scripts
+      # and inline styles of the Playwright HTML report. An empty value turns that policy off so
+      # the report renders in HTML Publisher. Local use only.
+      JAVA_OPTS: '-Dhudson.model.DirectoryBrowserSupport.CSP='
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Lets the docker-workflow plugin start the Playwright agent container on the host's Docker.
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
