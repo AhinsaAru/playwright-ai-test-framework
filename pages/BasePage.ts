@@ -33,12 +33,23 @@ export abstract class BasePage {
     await this.page.waitForLoadState('domcontentloaded');
   }
 
+  /**
+   * Waits until the layout is final. Product images have no fixed size, so pages keep growing
+   * after DOMContentLoaded (the home page goes from about 4,200 to 8,300 px); anything scrolled
+   * into view before the `load` event can be pushed out of view again.
+   */
+  async waitForStableLayout(): Promise<void> {
+    await this.page.waitForLoadState('load');
+  }
+
   async scrollToBottom(): Promise<void> {
+    await this.waitForStableLayout();
     await this.footer.root.scrollIntoViewIfNeeded();
   }
 
   /** Scrolls back to the top the way a user would, with the mouse wheel (not the scroll-up arrow). */
   async scrollToTop(): Promise<void> {
+    await this.waitForStableLayout();
     const height = await this.page.evaluate(() => document.documentElement.scrollHeight);
     await this.page.mouse.move(640, 360);
     await this.page.mouse.wheel(0, -height);

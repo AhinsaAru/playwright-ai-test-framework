@@ -8,6 +8,9 @@ test('TC20 Search Products and Verify Cart After Login', async ({
   cartPage,
   loginSignupPage,
 }) => {
+  // About 9 page loads and 3 add-to-cart calls on the live site; under load passing runs took
+  // 59-68s in the Phase 7 runs, right at the default 60s limit (see AI-NOTES.md).
+  test.slow();
   const term = 'jeans';
   const { cartModal } = productsPage;
 
