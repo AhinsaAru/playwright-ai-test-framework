@@ -194,7 +194,7 @@ On CI a trace is kept on the first retry, and screenshots and videos are kept fo
 ### GitHub Actions
 
 [.github/workflows/playwright.yml](.github/workflows/playwright.yml) runs on pushes to `main`, on pull requests to
-`main` and on demand:
+`main` and on demand. Changes that touch only Markdown files or `docs/` do not start a run:
 
 - One job per project (chromium, firefox, webkit, api), each with one worker to put less load on the site.
 - Blob reports from all jobs are merged into one HTML report. Pushes to `main` and manual runs

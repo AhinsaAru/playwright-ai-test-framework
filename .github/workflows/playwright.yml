@@ -3,10 +3,15 @@ name: Playwright Tests
 on:
   # Branches with a pull request are tested by the pull_request run; a push run as well would hit
   # the live site twice for the same code.
+  # Changes that touch only Markdown or docs/ do not run the suite: every run hits the live site,
+  # which can block GitHub-hosted runners. A change that also touches any other file still runs.
+  # Use "Run workflow" to test or redeploy the report by hand.
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 # A newer run for the same branch or PR cancels the one in progress.
