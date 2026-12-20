@@ -256,6 +256,11 @@ public site's bot protection blocks some GitHub-hosted runner IPs some of the ti
 the tests; re-running the failed jobs (a new runner) or running on a self-hosted runner or the local Jenkins avoids
 them. The workflow does not hide them, and the test jobs should not be required checks while this lasts.
 
+CI load changes after these runs (approved by the repository owner): `push` runs only for `main`, so a branch with a
+pull request is tested once (by the `pull_request` run) instead of twice, and each test job runs with `--workers=1`
+instead of the config's CI default of 2. Jenkins keeps 2 workers. Whether this reduces the site's "queue full" and 520
+responses still has to be shown by later runs; it cannot help when the site blocks a runner outright.
+
 ### Phase 9: Jenkins
 
 The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,
