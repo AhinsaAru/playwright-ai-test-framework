@@ -2,10 +2,12 @@
 
 This inventory covers the 26 UI cases and 14 API scenarios published by
 [Automation Exercise](https://automationexercise.com/test_cases) and its
-[API list](https://automationexercise.com/api_list). Every case starts as
-**Not started**. Update a status only when the corresponding work and review
-support it; a test is not **Done** until it passes on Chromium, Firefox, and
-WebKit.
+[API list](https://automationexercise.com/api_list). All 40 are implemented:
+UI specs in `tests/ui/` (`tcNN-*.spec.ts`) and API specs in `tests/api/`
+(`apiNN-*.spec.ts`). Update a status only when the corresponding work and
+review support it; a UI test is not **Done** until it passes on Chromium,
+Firefox, and WebKit. Intermittent failures caused by the live site are
+recorded in [AI-NOTES.md](../AI-NOTES.md), not here.
 
 For UI rows, `playwright-test-generator` is the drafting owner and
 `qa-reviewer` performs mandatory human review. For API rows,
