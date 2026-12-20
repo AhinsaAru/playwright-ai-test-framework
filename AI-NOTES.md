@@ -255,3 +255,18 @@ with a JavaScript challenge script instead of JSON (chromium), and the browsers 
 public site's bot protection blocks some GitHub-hosted runner IPs some of the time. These failures say nothing about
 the tests; re-running the failed jobs (a new runner) or running on a self-hosted runner or the local Jenkins avoids
 them. The workflow does not hide them, and the test jobs should not be required checks while this lasts.
+
+### Phase 9: Jenkins
+
+The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,
+Jenkins 2.580.3); screenshots are in `docs/images/`. Build #2 of the Pipeline-from-SCM job:
+
+| Evidence | Result |
+| --- | --- |
+| Stage view (`jenkins-stage-view.png`) | Checkout 1s, Install 10s, Lint 2s, Test 10 min, post actions (JUnit, HTML Publisher) all green |
+| Playwright report (`jenkins-playwright-report.png`) | 102 tests: 99 passed, 0 failed, 3 flaky, 0 skipped; total time 10.1 min |
+| Flaky tests (`jenkins-flaky-tests.png`) | all WebKit, each passed on a retry: framework smoke (API-created user log in/out), TC01, TC24 |
+| Test result trend (`jenkins-test-trend.png`) | builds #1 and #2 |
+
+The Docker Pipeline plugin shared the Jenkins workspace with the Playwright container as intended (Install, Lint and
+Test ran in it). Unlike the GitHub-hosted runners, the local machine was not blocked by the site's bot protection.
