@@ -246,3 +246,12 @@ First runs on branch `ci/github-actions` (retries 2 and workers 2 in CI, from `p
   runs 1 and 2 and locally. This is most likely the site's Cloudflare front end refusing non-browser requests from
   GitHub-hosted runner IPs at that time. It is a limitation of running against the public site from CI. It is not
   worked around: sending a browser User-Agent to get past the site's bot protection would be evasion, not a fix.
+
+Later runs for PR #8 (commit `2aa81f4`, push run `50576169541` and pull_request run `50580911258`): chromium and
+webkit failed **all 28 tests on every retry**, including the seed test that only checks the home page logo, while
+firefox and api passed in the same runs, and run `50576436745` on `ci/jenkins` was fully green. On the failing jobs
+the site refused the runner: the fixtures' API calls got HTTP 403 with an empty body (webkit) or an HTTP 200 HTML page
+with a JavaScript challenge script instead of JSON (chromium), and the browsers never got the real home page. The
+public site's bot protection blocks some GitHub-hosted runner IPs some of the time. These failures say nothing about
+the tests; re-running the failed jobs (a new runner) or running on a self-hosted runner or the local Jenkins avoids
+them. The workflow does not hide them, and the test jobs should not be required checks while this lasts.
