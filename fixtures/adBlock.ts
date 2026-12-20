@@ -27,7 +27,10 @@ export const test = base.extend({
     // appear during inspection (with or without blocking), so this selector is unverified.
     const consentDialog = page.locator('.fc-consent-root');
     await page.addLocatorHandler(consentDialog, async () => {
-      await consentDialog.getByRole('button', { name: /consent|accept|agree/i }).first().click();
+      await consentDialog
+        .getByRole('button', { name: /consent|accept|agree/i })
+        .first()
+        .click();
     });
     await use(page);
   },

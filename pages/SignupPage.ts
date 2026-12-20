@@ -28,7 +28,9 @@ export class SignupPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.accountInformationHeading = page.getByRole('heading', { name: 'Enter Account Information' });
+    this.accountInformationHeading = page.getByRole('heading', {
+      name: 'Enter Account Information',
+    });
     this.addressInformationHeading = page.getByRole('heading', { name: 'Address Information' });
     this.nameInput = page.getByTestId('name');
     this.emailInput = page.getByTestId('email');

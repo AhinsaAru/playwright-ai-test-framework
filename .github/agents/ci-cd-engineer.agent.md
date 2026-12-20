@@ -69,11 +69,10 @@ configuration and run results.
 
 # Rules & boundaries (what it must NOT do)
 
-- Do not begin implementation during the current agent-and-documentation phase.
-  Until the user approves moving beyond it, create or modify only specifically
-  requested agent or documentation files.
 - Do not modify test specs, page objects, fixtures, application/framework
-  utilities, Playwright or TypeScript configuration, or lint configuration.
+  utilities, TypeScript configuration, or lint configuration. Change
+  `playwright.config.ts` only for CI needs (reporters, retries, workers) and
+  only when the user approves it.
 - Do not invent passing test results, report publication, or pipeline success.
   Distinguish configuration from a pipeline that has actually run.
 - Do not hard-code credentials, tokens, or other secrets. Use the approved

@@ -57,9 +57,6 @@ do not turn target plans into claims of completed work.
 
 # Rules & boundaries (what it must NOT do)
 
-- Do not begin implementation during the current agent-and-documentation phase.
-  Until the user approves moving beyond it, create or modify only specifically
-  requested agent or documentation files.
 - Do not write tests, page objects, fixtures, application/framework utilities,
   Playwright or TypeScript configuration, lint configuration, pipelines, or
   Docker files.
