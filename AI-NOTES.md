@@ -328,8 +328,8 @@ reporter's run summary on each job; "flaky" means the test failed and then passe
 | 24 | manual, `f5ca55e` | 28 passed | 26 passed, 2 flaky (TC01, TC13) | 28 passed | 18 passed | skipped (push only) |
 | 27 | manual, `c2f4129` | 28 passed (1.8 min) | 27 passed, 1 flaky (TC03) (2.4 min) | 27 passed, 1 flaky (smoke) (2.7 min) | 18 passed (8.7 s) | **deployed**: first manual run to publish the report |
 
-No test failed after its retries in these runs. Where the error text was readable, the first-attempt failures were
-the site: in run 21, TC14 on Firefox hit a "queue full" HTTP 503 on the `deleteAccount` cleanup call. TC14 on WebKit
+No test failed after its retries in these runs. One first-attempt failure was confirmed as the site from its error
+text: in run 21, TC14 on Firefox hit a "queue full" HTTP 503 on the `deleteAccount` cleanup call. TC14 on WebKit
 in run 21 and TC20 on Firefox in run 23 (attempt 1) timed out waiting for the "Added!" cart modal, which matches the
 `add_to_cart` failures traced in Phase 7 but was not confirmed with a trace. TC01 on Chromium in run 21 did not
 get the "Account Deleted!" page; the cause was not confirmed. The causes of the other flaky entries
