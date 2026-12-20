@@ -314,6 +314,10 @@ pull request is tested once (by the `pull_request` run) instead of twice, and ea
 instead of the config's CI default of 2. Jenkins keeps 2 workers. Whether this reduces the site's "queue full" and 520
 responses still has to be shown by later runs; it cannot help when the site blocks a runner outright.
 
+After GitHub Pages was enabled, the re-run of `main` run 23 (push) deployed the report. A manual run on `main`
+(run 24) passed but skipped the deploy, because the deploy job only accepted `push` events; it now also runs for
+`workflow_dispatch` on `main`.
+
 ### Phase 9: Jenkins
 
 The `Jenkinsfile` and the `jenkins/` setup were run by the repository owner on a local Jenkins (Docker Desktop,

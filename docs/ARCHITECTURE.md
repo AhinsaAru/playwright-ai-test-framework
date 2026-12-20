@@ -116,7 +116,7 @@ flowchart LR
 
 - **GitHub Actions** (`.github/workflows/playwright.yml`): runs on pushes to `main`, pull requests to `main` and
   manually. One job per project, blob reports merged into one HTML report, deployed to GitHub Pages on pushes to
-  `main`; JUnit and failure artifacts are uploaded per job.
+  `main` and manual runs on `main`; JUnit and failure artifacts are uploaded per job.
 - **Jenkins** (`Jenkinsfile`): declarative pipeline in the `mcr.microsoft.com/playwright:v1.66.0-noble` image,
   nightly (`H 2 * * *`) and on SCM polling. Stages Checkout → Install → Lint → Test; publishes JUnit and the HTML
   report and archives `test-results/` on failure. `jenkins/` contains a Docker Compose setup for a local Jenkins.
