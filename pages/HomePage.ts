@@ -111,6 +111,7 @@ export class HomePage extends BasePage {
   }
 
   async openCategory(category: string, subCategory: string): Promise<void> {
+    await this.waitForScripts();
     await this.categoryToggle(category).click();
     await this.subCategoryLink(category, subCategory).click();
   }

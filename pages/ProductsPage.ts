@@ -114,6 +114,7 @@ export class ProductsPage extends BasePage {
 
   /** Category names are "Women", "Men", "Kids"; sub-categories e.g. "Dress", "Tshirts". */
   async openCategory(category: string, subCategory: string): Promise<void> {
+    await this.waitForScripts();
     await this.categoryToggle(category).click();
     await this.subCategoryLink(category, subCategory).click();
   }

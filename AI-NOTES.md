@@ -9,13 +9,13 @@ repository owner then personally checked the tests.
 
 ## Summary
 
-The tables below list **50 entries** across the UI batches (5A–5E), the API review (Phase 6) and the stability work
-(Phase 7). Counts are table rows. A row that covers several tests (for example "TC11, TC12, TC13, …") counts once.
+The tables below list **51 entries** across the UI batches (5A–5E), the API review (Phase 6), the stability work
+(Phase 7) and the Jenkins runs (Phase 9). Counts are table rows. A row that covers several tests (for example "TC11, TC12, TC13, …") counts once.
 
 | Agent | Entries |
 | --- | --- |
 | generator (playwright-test MCP) | 20 |
-| generator (Claude Code) | 9 |
+| generator (Claude Code) | 10 |
 | generator (source not recorded) | 6 |
 | api-test-engineer | 6 |
 | healer (Claude Code), including the batch 5C rewrite of TC20 | 5 |
@@ -26,7 +26,7 @@ The tables below list **50 entries** across the UI batches (5A–5E), the API re
 | Category | Entries |
 | --- | --- |
 | assertion | 21 |
-| flaky | 9 |
+| flaky | 10 |
 | logic | 8 |
 | structure (imports, page objects, test title format; not in the original category list) | 7 |
 | hallucinated step | 4 |
@@ -42,23 +42,24 @@ The tables below list **50 entries** across the UI batches (5A–5E), the API re
 | Batch 5E: Misc | 8 |
 | Phase 6: API | 6 |
 | Phase 7: Stability | 4 |
+| Phase 9: Jenkins | 1 |
 
 **Lessons learned**
 
-- **Generated tests check too little.** The most common mistake (21 of 50) was a draft that ran the steps but left
+- **Generated tests check too little.** The most common mistake (21 of 51) was a draft that ran the steps but left
   out results the plan asked for, or checked them so loosely that a broken page would still pass. Every draft was
   compared with its plan, step by step.
 - **Recorded sessions leak into the tests.** Drafts generated from a recording reused its email addresses, an account
   deleted at the end of the recording, cart contents it had added, and direct URLs that skip the steps under test.
   Unique Faker data, the user fixtures and starting each flow from the UI fixed these.
 - **Wait for the site's scripts before using them.** The site attaches its handlers in scripts at the end of
-  `<body>`. Clicking before they ran caused most of the real flakiness (TC09, TC17, TC21 and others), and one
-  `waitForScripts()` in the page objects fixed it everywhere.
+  `<body>`. Clicking before they ran caused most of the real flakiness (TC09, TC17, TC21 and others). One
+  `waitForScripts()` in the page objects fixed it there; the category menu was missed until TC18 failed in Jenkins.
 - **The healer can make things worse.** Its fixes need the same review as generated code: one healer attempt
   deadlocked the order flow, and two healer entries fixed Claude's own earlier code.
 - **Classify every failure before changing a test.** Most failures in Phases 7–9 came from the live site (queue-full
   pages, Cloudflare 520, HTTP 5xx, bot protection on CI runners). Reading the trace or page snapshot separated these
-  from the four real test bugs, without adding retries, longer waits or weaker assertions.
+  from the four real test bugs found by Phase 7, without adding retries, longer waits or weaker assertions.
 
 ## Log format
 
@@ -374,3 +375,9 @@ Jenkins 2.580.3); screenshots are in `docs/images/`. Build #2 of the Pipeline-fr
 
 The Docker Pipeline plugin shared the Jenkins workspace with the Playwright container as intended (Install, Lint and
 Test ran in it). Unlike the GitHub-hosted runners, the local machine was not blocked by the site's bot protection.
+
+Build #6 (2026-12-21, still on `ci/jenkins`) failed on TC18 in Chromium, on all three attempts, at the same step:
+
+| Test ID | Agent | What the AI did wrong | Fix applied | Category |
+| --- | --- | --- | --- | --- |
+| TC18 | generator (Claude Code) | Clicked "Men" as soon as the products were visible. The panels open through Bootstrap, loaded at the end of `<body>`; the retry trace shows the click landing just before that script was ready, so the panel never opened. With the script delayed by 2 s, the click was lost in 2 of 2 tries, and worked in 2 of 2 after waiting for the scripts. | `waitForScripts()` before the "Men" click, and in `openCategory()` of `HomePage` and `ProductsPage`. | flaky |
