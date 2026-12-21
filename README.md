@@ -1,7 +1,8 @@
 # Playwright AI Test Framework
 
 End-to-end UI and API tests for [Automation Exercise](https://automationexercise.com), written in Playwright and
-TypeScript with AI agents (planner, generator, healer) and a human-style review of everything they produced.
+TypeScript with AI agents (planner, generator, healer). The AI drafted, reviewed and fixed the tests, and the
+repository owner then personally checked them.
 
 [![Playwright Tests](https://github.com/AhinsaAru/playwright-ai-test-framework/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/AhinsaAru/playwright-ai-test-framework/actions/workflows/playwright.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?logo=playwright&logoColor=white)
@@ -118,13 +119,14 @@ flowchart LR
     GE --> QA[qa-reviewer<br/>checks against the plan,<br/>moves code into page objects]
     QA -->|fails| HE[healer<br/>proposes a fix]
     HE --> QA
-    QA -->|passes on all 3 browsers| INV[TEST-INVENTORY.md]
+    QA -->|passes on all 3 browsers| OW[repository owner<br/>personal check]
+    OW --> INV[TEST-INVENTORY.md]
     QA --> AN[AI-NOTES.md]
 ```
 
 The planner and generator used the `playwright-test` MCP server. Claude Code drove them and also acted as the
-reviewer and healer. API tests were written by the `api-test-engineer` agent. Every mistake found in review was logged
-in [AI-NOTES.md](AI-NOTES.md): **50 entries**.
+reviewer and healer. API tests were written by the `api-test-engineer` agent. After the AI review and fixes, the
+repository owner personally checked the tests. Every mistake found in review was logged in [AI-NOTES.md](AI-NOTES.md): **50 entries**.
 
 | By agent | Entries |
 | --- | --- |

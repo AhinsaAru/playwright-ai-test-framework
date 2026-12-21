@@ -1,8 +1,11 @@
-# AI mistakes and human fixes
+# AI mistakes and fixes
 
 Record every mistake made by the Playwright planner, generator, or healer and
-the corresponding human correction. Do not add entries for mistakes that were
+the corresponding correction. Do not add entries for mistakes that were
 not observed.
+
+Claude Code did the first review and the fixes, as recorded in each section. The
+repository owner then personally checked the tests.
 
 ## Summary
 
