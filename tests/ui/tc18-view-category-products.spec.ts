@@ -20,6 +20,8 @@ test('TC18 View Category Products', async ({ page, homePage, productsPage }) => 
   await expect(productsPage.listingTitle).toHaveText('Women - Dress Products');
   await expect(productsPage.productCards.first()).toBeVisible();
 
+  // The panels open through Bootstrap, which loads at the end of <body>; an earlier click is lost.
+  await productsPage.waitForScripts();
   await productsPage.categoryToggle('Men').click();
   for (const subCategory of ['Tshirts', 'Jeans']) {
     await expect(productsPage.subCategoryLink('Men', subCategory)).toBeVisible();

@@ -126,11 +126,11 @@ flowchart LR
 
 The planner and generator used the `playwright-test` MCP server. Claude Code drove them and also acted as the
 reviewer and healer. API tests were written by the `api-test-engineer` agent. After the AI review and fixes, the
-repository owner personally checked the tests. Every mistake found in review was logged in [AI-NOTES.md](AI-NOTES.md): **50 entries**.
+repository owner personally checked the tests. Every mistake found in review was logged in [AI-NOTES.md](AI-NOTES.md): **51 entries**.
 
 | By agent | Entries |
 | --- | --- |
-| generator (35 in total: 20 playwright-test MCP, 9 Claude Code, 6 source not recorded) | 35 |
+| generator (36 in total: 20 playwright-test MCP, 10 Claude Code, 6 source not recorded) | 36 |
 | api-test-engineer | 6 |
 | healer (Claude Code), including fixes to its own earlier code | 5 |
 | page objects that already existed (`ProductsPage`, `BasePage`) | 2 |
@@ -140,7 +140,7 @@ repository owner personally checked the tests. Every mistake found in review was
 | By category | Entries |
 | --- | --- |
 | assertion: plan results not checked, or checked too weakly | 21 |
-| flaky: race conditions and timing | 9 |
+| flaky: race conditions and timing | 10 |
 | logic | 8 |
 | structure: wrong imports, no page objects, wrong title format | 7 |
 | hallucinated step: steps skipped or replaced by a direct URL | 4 |
