@@ -10,9 +10,9 @@ Firefox, and WebKit. Intermittent failures caused by the live site are
 recorded in [AI-NOTES.md](../AI-NOTES.md), not here.
 
 For UI rows, `playwright-test-generator` is the drafting owner and
-`qa-reviewer` performs mandatory human review. For API rows,
+`qa-reviewer` performs mandatory AI review. For API rows,
 `api-test-engineer` is the implementation owner and `qa-reviewer` performs
-mandatory review.
+mandatory AI review. The repository owner then personally checks the tests.
 
 ## UI scenarios
 
